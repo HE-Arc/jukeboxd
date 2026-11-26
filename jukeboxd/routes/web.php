@@ -34,6 +34,10 @@ Route::post('/albums/{spotify_album_id}/listened', [RatingController::class, 'to
     ->middleware('auth')
     ->name('ratings.listened');
 
+Route::post('/albums/{spotify_album_id}/favorite', [RatingController::class, 'toggleFavorite'])
+    ->middleware('auth')
+    ->name('ratings.favorite');
+
 // Search
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/search/live', [SearchController::class, 'live'])->name('search.live');

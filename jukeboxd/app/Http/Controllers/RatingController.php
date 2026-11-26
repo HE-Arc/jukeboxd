@@ -41,6 +41,57 @@ class RatingController extends Controller
     }
 
     /**
+     * Toggle favorite status for an album 
+     */
+    public function toggleFavorite(string $spotify_album_id): JsonResponse
+    {
+        $userId = Auth::id();
+        $existing = Rating::where('user_id', $userId)
+            ->where('spotify_album_id', $spotify_album_id)
+            ->first();
+
+        if ($existing && $existing->is_favorite) {
+            Rating::where('user_id', $userId)
+                ->where('spotify_album_id', $spotify_album_id)
+                ->update(['is_favorite' => false]);
+
+            return response()->json([
+                'favorite' => false,
+                'listened' => true,
+            ]);
+        }
+
+        $favCount = Rating::where('user_id', $userId)
+            ->where('is_favorite', true)
+            ->count();
+
+        if ($favCount >= 4) {
+            return response()->json([
+                'error' => 'Vous avez déjà 4 albums favoris',
+                'favorite' => false,
+            ], 422);
+        }
+
+        $album = $this->spotify->findOrCreateAlbum($spotify_album_id) ?? abort(404);
+
+        Rating::updateOrInsert(
+            [
+                'user_id' => $userId,
+                'spotify_album_id' => $album->spotify_album_id,
+            ],
+            [
+                'rating' => $existing ? $existing->rating : 0,
+                'is_favorite' => true,
+            ]
+        );
+
+        return response()->json([
+            'favorite' => true,
+            'listened' => true,
+        ]);
+    }
+
+    /**
      * Add or update rating for an album
      */
     public function rate(Request $request, string $spotify_album_id)

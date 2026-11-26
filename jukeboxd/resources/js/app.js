@@ -57,9 +57,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const meta = [album.artist, album.year].filter(Boolean).join(' • ');
                 const isListened = Boolean(album.is_listened);
+                const isFavorite = Boolean(album.is_favorite);
                 const rating = Number(album.rating || 0);
                 const ratingWidth = (rating / 5) * 100;
                 const stateClasses = isListened ? 'text-brand-green bg-emerald-50' : 'text-neutral-300';
+                const favClasses = isFavorite ? 'text-rose-500 bg-rose-50' : 'text-neutral-300';
 
                 return `
                     <div class="p-2.5 text-left select-none">
@@ -73,15 +75,26 @@ document.addEventListener('DOMContentLoaded', () => {
                                     ${escapeHtml(meta)}
                                 </div>
                             </div>
-                            <button type="button" 
-                                    title="Marquer comme écouté"
-                                    data-album-id="${escapeHtml(album.id)}"
-                                    data-listened="${isListened ? 'true' : 'false'}"
-                                    class="listened-btn p-1.5 rounded-full ${stateClasses} hover:text-neutral-600 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-                                </svg>
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" 
+                                        title="Ajouter aux favoris"
+                                        data-album-id="${escapeHtml(album.id)}"
+                                        data-favorite="${isFavorite ? 'true' : 'false'}"
+                                        class="favorite-btn p-1.5 rounded-full ${favClasses} hover:text-rose-500 hover:bg-rose-50 transition-all cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
+                                    </svg>
+                                </button>
+                                <button type="button" 
+                                        title="Marquer comme écouté"
+                                        data-album-id="${escapeHtml(album.id)}"
+                                        data-listened="${isListened ? 'true' : 'false'}"
+                                        class="listened-btn p-1.5 rounded-full ${stateClasses} hover:text-neutral-600 hover:bg-neutral-100 transition-all cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <div data-rating-wrapper="${escapeHtml(album.id)}" class="${isListened ? '' : 'hidden'} pl-13">
                             <div class="relative inline-block w-fit text-xl leading-none select-none mt-1 text-brand-green font-mono tracking-wider" data-star-rating="${escapeHtml(album.id)}">
@@ -131,6 +144,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    const applyFavoriteState = (albumId, favorite) => {
+        document.querySelectorAll(`.favorite-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
+            btn.dataset.favorite = favorite ? 'true' : 'false';
+            btn.classList.toggle('text-neutral-300', !favorite);
+            btn.classList.toggle('text-rose-500', favorite);
+            btn.classList.toggle('bg-rose-50', favorite);
+        });
+    };
+
     const applyListenedState = (albumId, listened) => {
         document.querySelectorAll(`.listened-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.listened = listened ? 'true' : 'false';
@@ -145,12 +167,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!listened) {
             applyRatingValue(albumId, 0);
+            applyFavoriteState(albumId, false);
         }
     };
 
     const refreshProfileSection = async () => {
-        const section = document.getElementById('profile-listened-section');
-        if (!section) return;
+        const listenedSection = document.getElementById('profile-listened-section');
+        const favoritesSection = document.getElementById('profile-favorites-section');
+        if (!listenedSection && !favoritesSection) return;
 
         try {
             const res = await fetch(window.location.href, {
@@ -160,9 +184,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const html = await res.text();
             const doc = new DOMParser().parseFromString(html, 'text/html');
-            const updatedSection = doc.getElementById('profile-listened-section');
-            if (updatedSection) {
-                section.innerHTML = updatedSection.innerHTML;
+
+            if (listenedSection) {
+                const updatedListened = doc.getElementById('profile-listened-section');
+                if (updatedListened) listenedSection.innerHTML = updatedListened.innerHTML;
+            }
+            if (favoritesSection) {
+                const updatedFavorites = doc.getElementById('profile-favorites-section');
+                if (updatedFavorites) favoritesSection.innerHTML = updatedFavorites.innerHTML;
             }
         } catch {
             // Ignore background refresh error
@@ -205,8 +234,53 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Global click listener: handles listened button toggle and popover click-outside
+    // Global click listener: handles favorite toggle, listened toggle, and popover click-outside
     document.addEventListener('click', async (e) => {
+        const favoriteBtn = e.target.closest('.favorite-btn');
+        if (favoriteBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const albumId = favoriteBtn.dataset.albumId;
+            if (!albumId || favoriteBtn.dataset.loading === 'true') return;
+
+            const previousFav = favoriteBtn.dataset.favorite === 'true';
+            favoriteBtn.dataset.loading = 'true';
+
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const res = await fetch(`/albums/${encodeURIComponent(albumId)}/favorite`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                });
+
+                if (res.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    if (data.error) alert(data.error);
+                    return;
+                }
+
+                applyFavoriteState(albumId, Boolean(data.favorite));
+                if (data.listened) {
+                    applyListenedState(albumId, true);
+                }
+                await refreshProfileSection();
+            } catch {
+                applyFavoriteState(albumId, previousFav);
+            } finally {
+                delete favoriteBtn.dataset.loading;
+            }
+            return;
+        }
         const listenedBtn = e.target.closest('.listened-btn');
         if (listenedBtn) {
             e.preventDefault();

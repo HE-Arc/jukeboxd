@@ -42,7 +42,7 @@ class SearchController extends Controller
     }
 
     /**
-     * Attach is_listened status and current rating for the authenticated user.
+     * Attach is_listened, is_favorite, and current rating for the authenticated user.
      */
     private function withListenedStatus(array $albums): array
     {
@@ -50,19 +50,25 @@ class SearchController extends Controller
             return array_map(fn (array $album) => [
                 ...$album,
                 'is_listened' => false,
+                'is_favorite' => false,
                 'rating' => 0.0,
             ], $albums);
         }
 
         $ratingsMap = Rating::where('user_id', Auth::id())
             ->whereIn('spotify_album_id', array_column($albums, 'id'))
-            ->pluck('rating', 'spotify_album_id')
-            ->all();
+            ->get(['spotify_album_id', 'rating', 'is_favorite'])
+            ->keyBy('spotify_album_id');
 
-        return array_map(fn (array $album) => [
-            ...$album,
-            'is_listened' => array_key_exists($album['id'], $ratingsMap),
-            'rating' => isset($ratingsMap[$album['id']]) ? (float) $ratingsMap[$album['id']] : 0.0,
-        ], $albums);
+        return array_map(function (array $album) use ($ratingsMap) {
+            $userRating = $ratingsMap->get($album['id']);
+
+            return [
+                ...$album,
+                'is_listened' => $userRating !== null,
+                'is_favorite' => (bool) ($userRating?->is_favorite ?? false),
+                'rating' => (float) ($userRating?->rating ?? 0.0),
+            ];
+        }, $albums);
     }
 }

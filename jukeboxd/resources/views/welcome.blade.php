@@ -35,7 +35,7 @@
         </div>
 
         @if ($activeTab !== 'albums')
-            <div class="mt-8">
+            <div id="profile-favorites-section" class="mt-8">
                 <h2 class="text-2xl sm:text-3xl font-light text-neutral-800 mb-6 tracking-wide">
                     Albums favoris
                 </h2>
@@ -46,23 +46,41 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
                     @foreach ($favoriteAlbums as $album)
-                        @php
-                            $currentRating = (float) ($album->pivot->rating ?? 0);
-                        @endphp
-                        <div class="flex flex-col items-center">
-                            <div class="w-full aspect-square bg-neutral-200 overflow-hidden shadow-xs hover:scale-105 transition-transform duration-200 cursor-pointer group relative">
+                        <div class="flex flex-col">
+                            <div class="w-full aspect-square bg-neutral-200 rounded-md overflow-hidden shadow-xs relative">
                                 <img src="{{ $album->cover_url }}" 
                                      alt="{{ $album->title }}" 
                                      title="{{ $album->title }} - {{ $album->artist?->name }}"
                                      class="w-full h-full object-cover">
                             </div>
-                            <x-star-rating :rating="$currentRating" :album-id="$album->spotify_album_id" />
+                            <div class="mt-2 flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-xs sm:text-sm font-semibold text-neutral-900 truncate" title="{{ $album->title }}">
+                                        {{ $album->title }}
+                                    </h3>
+                                    <p class="text-[11px] sm:text-xs text-neutral-600 truncate mt-0.5" title="{{ $album->artist?->name }}">
+                                        {{ $album->artist?->name }}
+                                    </p>
+                                </div>
+                                <button type="button" 
+                                        title="Retirer des favoris"
+                                        data-album-id="{{ $album->spotify_album_id }}"
+                                        data-favorite="true"
+                                        class="favorite-btn p-1.5 rounded-full text-rose-500 bg-rose-50 hover:text-neutral-400 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     @endforeach
                     @for ($i = count($favoriteAlbums); $i < 4; $i++)
-                        <div class="aspect-square bg-neutral-200 overflow-hidden shadow-xs flex items-center justify-center text-neutral-400">
+                        <button type="button"
+                                onclick="document.getElementById('search-input')?.focus()"
+                                title="Rechercher un album à ajouter en favori"
+                                class="aspect-square bg-neutral-200 hover:bg-neutral-300/70 rounded-md overflow-hidden shadow-xs flex items-center justify-center text-neutral-400 transition-colors cursor-pointer">
                             <span class="text-2xl text-neutral-400">+</span>
-                        </div>
+                        </button>
                     @endfor
                 </div>
             </div>
@@ -82,6 +100,7 @@
                     @foreach ($displayedAlbums as $album)
                         @php
                             $currentRating = (float) ($album->pivot->rating ?? 0);
+                            $isFavorite = (bool) ($album->pivot->is_favorite ?? false);
                             $isCompact = $activeTab === 'albums';
                         @endphp
                         <div class="flex flex-col">
@@ -108,15 +127,27 @@
                                     </p>
                                 </div>
 
-                                <button type="button" 
-                                        title="Retirer des albums écoutés"
-                                        data-album-id="{{ $album->spotify_album_id }}"
-                                        data-listened="true"
-                                        class="listened-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full text-brand-green bg-emerald-50 hover:text-neutral-600 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="{{ $isCompact ? 'w-3.5 h-3.5' : 'w-5 h-5' }} pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-                                    </svg>
-                                </button>
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    <button type="button" 
+                                            title="{{ $isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
+                                            data-album-id="{{ $album->spotify_album_id }}"
+                                            data-favorite="{{ $isFavorite ? 'true' : 'false' }}"
+                                            class="favorite-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full {{ $isFavorite ? 'text-rose-500 bg-rose-50' : 'text-neutral-300' }} hover:text-rose-500 hover:bg-rose-50 transition-all cursor-pointer">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="{{ $isCompact ? 'w-3.5 h-3.5' : 'w-5 h-5' }} pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
+                                        </svg>
+                                    </button>
+
+                                    <button type="button" 
+                                            title="Retirer des albums écoutés"
+                                            data-album-id="{{ $album->spotify_album_id }}"
+                                            data-listened="true"
+                                            class="listened-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full text-brand-green bg-emerald-50 hover:text-neutral-600 hover:bg-neutral-100 transition-all cursor-pointer">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="{{ $isCompact ? 'w-3.5 h-3.5' : 'w-5 h-5' }} pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
 
                             <x-star-rating :rating="$currentRating" :album-id="$album->spotify_album_id" :compact="$isCompact" />

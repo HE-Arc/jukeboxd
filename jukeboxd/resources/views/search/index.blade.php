@@ -43,15 +43,27 @@
                             @endif
                         </div>
 
-                        <button type="button" 
-                                title="Marquer comme écouté"
-                                data-album-id="{{ $album['id'] }}"
-                                data-listened="{{ !empty($album['is_listened']) ? 'true' : 'false' }}"
-                                class="listened-btn p-1.5 rounded-full {{ !empty($album['is_listened']) ? 'text-brand-green bg-emerald-50' : 'text-neutral-300' }} hover:text-neutral-600 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" 
+                                    title="Ajouter aux favoris"
+                                    data-album-id="{{ $album['id'] }}"
+                                    data-favorite="{{ !empty($album['is_favorite']) ? 'true' : 'false' }}"
+                                    class="favorite-btn p-1.5 rounded-full {{ !empty($album['is_favorite']) ? 'text-rose-500 bg-rose-50' : 'text-neutral-300' }} hover:text-rose-500 hover:bg-rose-50 transition-all cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
+                                </svg>
+                            </button>
+
+                            <button type="button" 
+                                    title="Marquer comme écouté"
+                                    data-album-id="{{ $album['id'] }}"
+                                    data-listened="{{ !empty($album['is_listened']) ? 'true' : 'false' }}"
+                                    class="listened-btn p-1.5 rounded-full {{ !empty($album['is_listened']) ? 'text-brand-green bg-emerald-50' : 'text-neutral-300' }} hover:text-neutral-600 hover:bg-neutral-100 transition-all cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div data-rating-wrapper="{{ $album['id'] }}" class="{{ !empty($album['is_listened']) ? '' : 'hidden' }}">
