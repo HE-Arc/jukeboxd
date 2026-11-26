@@ -40,7 +40,7 @@
                         </button>
                     </div>
                     <div id="search-popover" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-neutral-200 overflow-hidden z-50">
-                        <div id="search-results" class="divide-y divide-neutral-100 max-h-80 overflow-y-auto"></div>
+                        <div id="search-results" class="divide-y divide-neutral-100 max-h-72 overflow-y-auto overscroll-contain"></div>
                     </div>
                 </form>
 

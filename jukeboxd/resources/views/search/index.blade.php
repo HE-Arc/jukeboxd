@@ -53,6 +53,10 @@
                             </svg>
                         </button>
                     </div>
+
+                    <div data-rating-wrapper="{{ $album['id'] }}" class="{{ !empty($album['is_listened']) ? '' : 'hidden' }}">
+                        <x-star-rating :rating="(float) ($album['rating'] ?? 0)" :album-id="$album['id']" />
+                    </div>
                 </div>
             @endforeach
         </div>

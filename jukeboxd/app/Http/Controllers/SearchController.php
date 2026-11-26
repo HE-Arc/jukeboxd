@@ -35,31 +35,34 @@ class SearchController extends Controller
     public function live(Request $request): JsonResponse
     {
         $albums = $this->withListenedStatus(
-            $this->spotify->search((string) $request->input('q', ''), 5)
+            $this->spotify->search((string) $request->input('q', ''), 10)
         );
 
         return response()->json($albums);
     }
 
     /**
-     * Attach is_listened status for the authenticated user.
+     * Attach is_listened status and current rating for the authenticated user.
      */
     private function withListenedStatus(array $albums): array
     {
         if (empty($albums) || !Auth::check()) {
-            return array_map(fn (array $album) => [...$album, 'is_listened' => false], $albums);
+            return array_map(fn (array $album) => [
+                ...$album,
+                'is_listened' => false,
+                'rating' => 0.0,
+            ], $albums);
         }
 
-        $listenedIds = Rating::where('user_id', Auth::id())
+        $ratingsMap = Rating::where('user_id', Auth::id())
             ->whereIn('spotify_album_id', array_column($albums, 'id'))
-            ->pluck('spotify_album_id')
+            ->pluck('rating', 'spotify_album_id')
             ->all();
-
-        $listenedMap = array_flip($listenedIds);
 
         return array_map(fn (array $album) => [
             ...$album,
-            'is_listened' => isset($listenedMap[$album['id']]),
+            'is_listened' => array_key_exists($album['id'], $ratingsMap),
+            'rating' => isset($ratingsMap[$album['id']]) ? (float) $ratingsMap[$album['id']] : 0.0,
         ], $albums);
     }
 }

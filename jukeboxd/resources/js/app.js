@@ -50,35 +50,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            results.innerHTML = albums.slice(0, 5).map(album => {
+            results.innerHTML = albums.map(album => {
                 const cover = album.cover_url
                     ? `<img src="${escapeHtml(album.cover_url)}" alt="${escapeHtml(album.title)}" class="w-10 h-10 rounded-md object-cover bg-neutral-100 shrink-0" />`
                     : `<div class="w-10 h-10 rounded-md bg-neutral-200 flex items-center justify-center text-[10px] text-neutral-500 font-medium shrink-0">♫</div>`;
 
                 const meta = [album.artist, album.year].filter(Boolean).join(' • ');
                 const isListened = Boolean(album.is_listened);
+                const rating = Number(album.rating || 0);
+                const ratingWidth = (rating / 5) * 100;
                 const stateClasses = isListened ? 'text-brand-green bg-emerald-50' : 'text-neutral-300';
 
                 return `
-                    <div class="flex items-center gap-3 p-2.5 text-left select-none">
-                        ${cover}
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-semibold text-neutral-900 truncate">
-                                ${escapeHtml(album.title)}
+                    <div class="p-2.5 text-left select-none">
+                        <div class="flex items-center gap-3">
+                            ${cover}
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold text-neutral-900 truncate">
+                                    ${escapeHtml(album.title)}
+                                </div>
+                                <div class="text-[11px] text-neutral-500 truncate mt-0.5">
+                                    ${escapeHtml(meta)}
+                                </div>
                             </div>
-                            <div class="text-[11px] text-neutral-500 truncate mt-0.5">
-                                ${escapeHtml(meta)}
+                            <button type="button" 
+                                    title="Marquer comme écouté"
+                                    data-album-id="${escapeHtml(album.id)}"
+                                    data-listened="${isListened ? 'true' : 'false'}"
+                                    class="listened-btn p-1.5 rounded-full ${stateClasses} hover:text-neutral-600 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div data-rating-wrapper="${escapeHtml(album.id)}" class="${isListened ? '' : 'hidden'} pl-13">
+                            <div class="relative inline-block w-fit text-xl leading-none select-none mt-1 text-brand-green font-mono tracking-wider" data-star-rating="${escapeHtml(album.id)}">
+                                <span>☆☆☆☆☆</span>
+                                <span class="star-fill absolute top-0 left-0 overflow-hidden pointer-events-none whitespace-nowrap" style="width: ${ratingWidth}%">★★★★★</span>
+                                <input type="range" min="0" max="5" step="0.5" value="${rating}"
+                                       name="rating"
+                                       data-rate-album-id="${escapeHtml(album.id)}"
+                                       oninput="this.previousElementSibling.style.width = (this.value * 20) + '%'"
+                                       class="star-rating-input absolute inset-0 w-full h-full opacity-0 cursor-pointer appearance-none m-0 p-0 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-0 [&::-webkit-slider-thumb]:h-0 [&::-moz-range-thumb]:w-0 [&::-moz-range-thumb]:h-0 [&::-moz-range-thumb]:border-0">
                             </div>
                         </div>
-                        <button type="button" 
-                                title="Marquer comme écouté"
-                                data-album-id="${escapeHtml(album.id)}"
-                                data-listened="${isListened ? 'true' : 'false'}"
-                                class="listened-btn p-1.5 rounded-full ${stateClasses} hover:text-neutral-600 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
                     </div>
                 `;
             }).join('');
@@ -107,6 +122,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const applyRatingValue = (albumId, ratingValue) => {
+        document.querySelectorAll(`[data-star-rating="${CSS.escape(albumId)}"]`).forEach((widget) => {
+            const fill = widget.querySelector('.star-fill');
+            const range = widget.querySelector('.star-rating-input');
+            if (fill) fill.style.width = `${(ratingValue / 5) * 100}%`;
+            if (range) range.value = ratingValue;
+        });
+    };
+
     const applyListenedState = (albumId, listened) => {
         document.querySelectorAll(`.listened-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.listened = listened ? 'true' : 'false';
@@ -114,6 +138,14 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.classList.toggle('text-brand-green', listened);
             btn.classList.toggle('bg-emerald-50', listened);
         });
+
+        document.querySelectorAll(`[data-rating-wrapper="${CSS.escape(albumId)}"]`).forEach((wrapper) => {
+            wrapper.classList.toggle('hidden', !listened);
+        });
+
+        if (!listened) {
+            applyRatingValue(albumId, 0);
+        }
     };
 
     const refreshProfileSection = async () => {
@@ -136,6 +168,42 @@ document.addEventListener('DOMContentLoaded', () => {
             // Ignore background refresh error
         }
     };
+
+    // Global change listener: handles star rating updates via AJAX without page reload
+    document.addEventListener('change', async (e) => {
+        const ratingInput = e.target.closest('.star-rating-input');
+        if (!ratingInput) return;
+
+        const albumId = ratingInput.dataset.rateAlbumId;
+        if (!albumId) return;
+
+        const ratingValue = parseFloat(ratingInput.value);
+        applyRatingValue(albumId, ratingValue);
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            const res = await fetch(`/albums/${encodeURIComponent(albumId)}/rate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ rating: ratingValue }),
+            });
+
+            if (res.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
+
+            if (res.ok) {
+                await refreshProfileSection();
+            }
+        } catch {
+            // Ignore transient network error
+        }
+    });
 
     // Global click listener: handles listened button toggle and popover click-outside
     document.addEventListener('click', async (e) => {

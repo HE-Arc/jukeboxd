@@ -61,7 +61,14 @@ class RatingController extends Controller
             ]
         );
 
-        return back();//->with('success', 'Note enregistrée !');
+        if ($request->expectsJson()) {
+            return response()->json([
+                'rating' => (float) $validated['rating'],
+                'listened' => true,
+            ]);
+        }
+
+        return back();
     }
 }
 
