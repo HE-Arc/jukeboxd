@@ -78,10 +78,11 @@
             @endphp
 
             @if ($displayedAlbums->isNotEmpty())
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+                <div class="grid {{ $activeTab === 'albums' ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3.5' : 'grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6' }}">
                     @foreach ($displayedAlbums as $album)
                         @php
                             $currentRating = (float) ($album->pivot->rating ?? 0);
+                            $isCompact = $activeTab === 'albums';
                         @endphp
                         <div class="flex flex-col">
                             <div class="w-full aspect-square bg-neutral-200 rounded-md overflow-hidden shadow-xs relative">
@@ -97,12 +98,12 @@
                                 @endif
                             </div>
 
-                            <div class="mt-2 flex items-start justify-between gap-2">
+                            <div class="{{ $isCompact ? 'mt-1.5 gap-1' : 'mt-2 gap-2' }} flex items-start justify-between">
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="text-xs sm:text-sm font-semibold text-neutral-900 truncate" title="{{ $album->title }}">
+                                    <h3 class="{{ $isCompact ? 'text-[11px]' : 'text-xs sm:text-sm' }} font-semibold text-neutral-900 truncate" title="{{ $album->title }}">
                                         {{ $album->title }}
                                     </h3>
-                                    <p class="text-[11px] sm:text-xs text-neutral-600 truncate mt-0.5" title="{{ $album->artist?->name }}">
+                                    <p class="{{ $isCompact ? 'text-[10px]' : 'text-[11px] sm:text-xs' }} text-neutral-600 truncate mt-0.5" title="{{ $album->artist?->name }}">
                                         {{ $album->artist?->name }}
                                     </p>
                                 </div>
@@ -111,14 +112,14 @@
                                         title="Retirer des albums écoutés"
                                         data-album-id="{{ $album->spotify_album_id }}"
                                         data-listened="true"
-                                        class="listened-btn p-1.5 rounded-full text-brand-green bg-emerald-50 hover:text-neutral-600 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                        class="listened-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full text-brand-green bg-emerald-50 hover:text-neutral-600 hover:bg-neutral-100 transition-all shrink-0 cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="{{ $isCompact ? 'w-3.5 h-3.5' : 'w-5 h-5' }} pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                                     </svg>
                                 </button>
                             </div>
 
-                            <x-star-rating :rating="$currentRating" :album-id="$album->spotify_album_id" />
+                            <x-star-rating :rating="$currentRating" :album-id="$album->spotify_album_id" :compact="$isCompact" />
                         </div>
                     @endforeach
                 </div>
