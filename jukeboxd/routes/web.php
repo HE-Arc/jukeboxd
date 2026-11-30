@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SearchController;
@@ -41,6 +42,9 @@ Route::post('/albums/{spotify_album_id}/favorite', [RatingController::class, 'to
 // Search
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/search/live', [SearchController::class, 'live'])->name('search.live');
+
+// Albums
+Route::get('/albums/{spotify_album_id}', [AlbumController::class, 'show'])->name('albums.show');
 
 
 
