@@ -94,21 +94,21 @@ class SpotifyService
     public function findOrCreateAlbum(string $spotifyAlbumId): ?Album
     {
         $existing = Album::find($spotifyAlbumId);
-        if ($existing) {
+        if ($existing && $existing->tracks !== null) {
             return $existing;
         }
 
         $response = $this->client()->get("/albums/{$spotifyAlbumId}");
 
         if ($response->failed()) {
-            return null;
+            return $existing;
         }
 
         $data = $response->json();
         $primaryArtist = $data['artists'][0] ?? null;
 
         if (!$primaryArtist || empty($data['id'])) {
-            return null;
+            return $existing;
         }
 
         $artist = Artist::firstOrCreate(
@@ -123,13 +123,32 @@ class SpotifyService
             default => $rawDate,
         };
 
-        return Album::firstOrCreate(
+        $tracks = collect($data['tracks']['items'] ?? [])->map(fn (array $track): array => [
+            'id' => $track['id'] ?? null,
+            'track_number' => $track['track_number'] ?? 1,
+            'name' => $track['name'] ?? '',
+            'duration_ms' => (int) ($track['duration_ms'] ?? 0),
+            'explicit' => (bool) ($track['explicit'] ?? false),
+            'artists' => collect($track['artists'] ?? [])->pluck('name')->implode(', '),
+            'spotify_url' => $track['external_urls']['spotify'] ?? null,
+        ])->all();
+
+        $copyrights = collect($data['copyrights'] ?? [])->pluck('text')->unique()->implode(' • ');
+
+        return Album::updateOrCreate(
             ['spotify_album_id' => $data['id']],
             [
                 'title' => $data['name'],
                 'cover_url' => $data['images'][0]['url'] ?? '',
                 'release_date' => $releaseDate,
                 'spotify_artist_id' => $artist->spotify_artist_id,
+                'album_type' => $data['album_type'] ?? 'album',
+                'total_tracks' => (int) ($data['total_tracks'] ?? count($tracks)),
+                'label' => $data['label'] ?? null,
+                'popularity' => isset($data['popularity']) ? (int) $data['popularity'] : null,
+                'spotify_url' => $data['external_urls']['spotify'] ?? null,
+                'copyrights' => $copyrights ?: null,
+                'tracks' => $tracks,
             ]
         );
     }
