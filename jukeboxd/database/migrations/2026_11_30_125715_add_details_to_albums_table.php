@@ -27,16 +27,18 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('albums', function (Blueprint $table) {
-            $table->dropColumn([
-                'album_type',
-                'total_tracks',
-                'label',
-                'popularity',
-                'spotify_url',
-                'copyrights',
-                'tracks',
-            ]);
-        });
+        if (Schema::hasColumn('albums', 'album_type')) {
+            Schema::table('albums', function (Blueprint $table) {
+                $table->dropColumn([
+                    'album_type',
+                    'total_tracks',
+                    'label',
+                    'popularity',
+                    'spotify_url',
+                    'copyrights',
+                    'tracks',
+                ]);
+            });
+        }
     }
 };

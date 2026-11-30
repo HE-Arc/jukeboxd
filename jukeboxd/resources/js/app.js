@@ -51,9 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             results.innerHTML = albums.map(album => {
+                const albumUrl = `/albums/${encodeURIComponent(album.id)}`;
                 const cover = album.cover_url
-                    ? `<img src="${escapeHtml(album.cover_url)}" alt="${escapeHtml(album.title)}" class="w-10 h-10 rounded-md object-cover bg-neutral-100 shrink-0" />`
-                    : `<div class="w-10 h-10 rounded-md bg-neutral-200 flex items-center justify-center text-[10px] text-neutral-500 font-medium shrink-0">♫</div>`;
+                    ? `<a href="${albumUrl}" class="shrink-0"><img src="${escapeHtml(album.cover_url)}" alt="${escapeHtml(album.title)}" class="w-10 h-10 rounded-md object-cover bg-neutral-100" /></a>`
+                    : `<a href="${albumUrl}" class="w-10 h-10 rounded-md bg-neutral-200 flex items-center justify-center text-[10px] text-neutral-500 font-medium shrink-0">♫</a>`;
 
                 const meta = [album.artist, album.year].filter(Boolean).join(' • ');
                 const isListened = Boolean(album.is_listened);
@@ -68,9 +69,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="flex items-center gap-3">
                             ${cover}
                             <div class="min-w-0 flex-1">
-                                <div class="text-xs font-semibold text-neutral-900 truncate">
+                                <a href="${albumUrl}" class="block text-xs font-semibold text-neutral-900 hover:underline truncate">
                                     ${escapeHtml(album.title)}
-                                </div>
+                                </a>
                                 <div class="text-[11px] text-neutral-500 truncate mt-0.5">
                                     ${escapeHtml(meta)}
                                 </div>

@@ -47,17 +47,17 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
                     @foreach ($favoriteAlbums as $album)
                         <div class="flex flex-col">
-                            <div class="w-full aspect-square bg-neutral-200 rounded-md overflow-hidden shadow-xs relative">
+                            <a href="{{ route('albums.show', $album->spotify_album_id) }}" class="block w-full aspect-square bg-neutral-200 rounded-md overflow-hidden shadow-xs relative">
                                 <img src="{{ $album->cover_url }}" 
                                      alt="{{ $album->title }}" 
                                      title="{{ $album->title }} - {{ $album->artist?->name }}"
                                      class="w-full h-full object-cover">
-                            </div>
+                            </a>
                             <div class="mt-2 flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="text-xs sm:text-sm font-semibold text-neutral-900 truncate" title="{{ $album->title }}">
+                                    <a href="{{ route('albums.show', $album->spotify_album_id) }}" class="block text-xs sm:text-sm font-semibold text-neutral-900 hover:underline truncate" title="{{ $album->title }}">
                                         {{ $album->title }}
-                                    </h3>
+                                    </a>
                                     <p class="text-[11px] sm:text-xs text-neutral-600 truncate mt-0.5" title="{{ $album->artist?->name }}">
                                         {{ $album->artist?->name }}
                                     </p>
@@ -104,7 +104,7 @@
                             $isCompact = $activeTab === 'albums';
                         @endphp
                         <div class="flex flex-col">
-                            <div class="w-full aspect-square bg-neutral-200 rounded-md overflow-hidden shadow-xs relative">
+                            <a href="{{ route('albums.show', $album->spotify_album_id) }}" class="block w-full aspect-square bg-neutral-200 rounded-md overflow-hidden shadow-xs relative">
                                 @if (!empty($album->cover_url))
                                     <img src="{{ $album->cover_url }}" 
                                          alt="{{ $album->title }}" 
@@ -115,13 +115,13 @@
                                         Pas de pochette
                                     </div>
                                 @endif
-                            </div>
+                            </a>
 
                             <div class="{{ $isCompact ? 'mt-1.5 gap-1' : 'mt-2 gap-2' }} flex items-start justify-between">
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="{{ $isCompact ? 'text-[11px]' : 'text-xs sm:text-sm' }} font-semibold text-neutral-900 truncate" title="{{ $album->title }}">
+                                    <a href="{{ route('albums.show', $album->spotify_album_id) }}" class="block {{ $isCompact ? 'text-[11px]' : 'text-xs sm:text-sm' }} font-semibold text-neutral-900 hover:underline truncate" title="{{ $album->title }}">
                                         {{ $album->title }}
-                                    </h3>
+                                    </a>
                                     <p class="{{ $isCompact ? 'text-[10px]' : 'text-[11px] sm:text-xs' }} text-neutral-600 truncate mt-0.5" title="{{ $album->artist?->name }}">
                                         {{ $album->artist?->name }}
                                     </p>
