@@ -6,7 +6,7 @@
 <div class="max-w-6xl mx-auto py-4">
 
     <div class="mb-8">
-        <h1 class="text-2xl sm:text-3xl font-light text-neutral-900 tracking-tight">
+        <h1 class="text-2xl sm:text-3xl font-light text-ink tracking-tight">
             {{ $query !== '' ? "Résultats pour \"{$query}\"" : 'Rechercher un album ou un artiste' }}
         </h1>
     </div>
@@ -15,14 +15,14 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-5">
             @foreach ($albums as $album)
                 <div class="flex flex-col">
-                    <a href="{{ route('albums.show', $album['id']) }}" class="block aspect-square bg-neutral-200 rounded-md overflow-hidden shadow-xs relative">
+                    <a href="{{ route('albums.show', $album['id']) }}" class="block aspect-square bg-subtle rounded-md overflow-hidden shadow-xs relative">
                         @if (!empty($album['cover_url']))
                             <img src="{{ $album['cover_url'] }}" 
                                  alt="{{ $album['title'] }}" 
                                  loading="lazy" 
                                  class="w-full h-full object-cover">
                         @else
-                            <div class="w-full h-full flex items-center justify-center bg-neutral-100 text-neutral-400 text-xs">
+                            <div class="w-full h-full flex items-center justify-center bg-subtle text-faint text-xs">
                                 Pas de pochette
                             </div>
                         @endif
@@ -30,14 +30,14 @@
 
                     <div class="mt-2 flex items-start justify-between gap-2 text-left">
                         <div class="min-w-0 flex-1">
-                            <a href="{{ route('albums.show', $album['id']) }}" class="block text-xs sm:text-sm font-semibold text-neutral-900 hover:underline truncate" title="{{ $album['title'] }}">
+                            <a href="{{ route('albums.show', $album['id']) }}" class="block text-xs sm:text-sm font-semibold text-ink hover:underline truncate" title="{{ $album['title'] }}">
                                 {{ $album['title'] }}
                             </a>
-                            <p class="text-[11px] sm:text-xs text-neutral-600 truncate mt-0.5" title="{{ $album['artist'] }}">
+                            <p class="text-[11px] sm:text-xs text-muted truncate mt-0.5" title="{{ $album['artist'] }}">
                                 {{ $album['artist'] }}
                             </p>
                             @if (!empty($album['year']))
-                                <span class="text-[10px] sm:text-[11px] text-neutral-400 font-medium">
+                                <span class="text-[10px] sm:text-[11px] text-faint font-medium">
                                     {{ $album['year'] }}
                                 </span>
                             @endif
@@ -48,7 +48,7 @@
                                     title="Ajouter aux favoris"
                                     data-album-id="{{ $album['id'] }}"
                                     data-favorite="{{ !empty($album['is_favorite']) ? 'true' : 'false' }}"
-                                    class="favorite-btn p-1.5 rounded-full {{ !empty($album['is_favorite']) ? 'text-brand-green bg-emerald-50' : 'text-neutral-300' }} hover:text-neutral-600 hover:bg-neutral-100 transition-all cursor-pointer">
+                                    class="favorite-btn p-1.5 rounded-full {{ !empty($album['is_favorite']) ? 'text-brand-green bg-accent-soft' : 'text-faint' }} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                     <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
                                 </svg>
@@ -58,7 +58,7 @@
                                     title="Marquer comme écouté"
                                     data-album-id="{{ $album['id'] }}"
                                     data-listened="{{ !empty($album['is_listened']) ? 'true' : 'false' }}"
-                                    class="listened-btn p-1.5 rounded-full {{ !empty($album['is_listened']) ? 'text-brand-green bg-emerald-50' : 'text-neutral-300' }} hover:text-neutral-600 hover:bg-neutral-100 transition-all cursor-pointer">
+                                    class="listened-btn p-1.5 rounded-full {{ !empty($album['is_listened']) ? 'text-brand-green bg-accent-soft' : 'text-faint' }} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                                 </svg>
@@ -73,7 +73,7 @@
             @endforeach
         </div>
     @else
-        <div class="text-center py-16 bg-white rounded-xl border border-neutral-200 text-neutral-600 text-sm">
+        <div class="text-center py-16 bg-surface rounded-xl border border-edge text-muted text-sm">
             @if ($query === '')
                 Utilisez la barre de recherche ci-dessus pour explorer des albums.
             @elseif (mb_strlen($query) < 2)

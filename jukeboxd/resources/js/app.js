@@ -1,4 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+    }
+
     const input = document.getElementById('search-input');
     const popover = document.getElementById('search-popover');
     const results = document.getElementById('search-results');
@@ -42,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!albums || albums.length === 0) {
                 results.innerHTML = `
-                    <div class="p-4 text-center text-xs text-neutral-500">
+                    <div class="p-4 text-center text-xs text-muted">
                         Aucun résultat
                     </div>
                 `;
@@ -53,26 +61,26 @@ document.addEventListener('DOMContentLoaded', () => {
             results.innerHTML = albums.map(album => {
                 const albumUrl = `/albums/${encodeURIComponent(album.id)}`;
                 const cover = album.cover_url
-                    ? `<a href="${albumUrl}" class="shrink-0"><img src="${escapeHtml(album.cover_url)}" alt="${escapeHtml(album.title)}" class="w-10 h-10 rounded-md object-cover bg-neutral-100" /></a>`
-                    : `<a href="${albumUrl}" class="w-10 h-10 rounded-md bg-neutral-200 flex items-center justify-center text-[10px] text-neutral-500 font-medium shrink-0">♫</a>`;
+                    ? `<a href="${albumUrl}" class="shrink-0"><img src="${escapeHtml(album.cover_url)}" alt="${escapeHtml(album.title)}" class="w-10 h-10 rounded-md object-cover bg-subtle" /></a>`
+                    : `<a href="${albumUrl}" class="w-10 h-10 rounded-md bg-elevated flex items-center justify-center text-[10px] text-muted font-medium shrink-0">♫</a>`;
 
                 const meta = [album.artist, album.year].filter(Boolean).join(' • ');
                 const isListened = Boolean(album.is_listened);
                 const isFavorite = Boolean(album.is_favorite);
                 const rating = Number(album.rating || 0);
                 const ratingWidth = (rating / 5) * 100;
-                const stateClasses = isListened ? 'text-brand-green bg-emerald-50' : 'text-neutral-300';
-                const favClasses = isFavorite ? 'text-brand-green bg-emerald-50' : 'text-neutral-300';
+                const stateClasses = isListened ? 'text-brand-green bg-accent-soft' : 'text-faint';
+                const favClasses = isFavorite ? 'text-brand-green bg-accent-soft' : 'text-faint';
 
                 return `
                     <div class="p-2.5 text-left select-none">
                         <div class="flex items-center gap-3">
                             ${cover}
                             <div class="min-w-0 flex-1">
-                                <a href="${albumUrl}" class="block text-xs font-semibold text-neutral-900 hover:underline truncate">
+                                <a href="${albumUrl}" class="block text-xs font-semibold text-ink hover:underline truncate">
                                     ${escapeHtml(album.title)}
                                 </a>
-                                <div class="text-[11px] text-neutral-500 truncate mt-0.5">
+                                <div class="text-[11px] text-muted truncate mt-0.5">
                                     ${escapeHtml(meta)}
                                 </div>
                             </div>
@@ -81,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                         title="Ajouter aux favoris"
                                         data-album-id="${escapeHtml(album.id)}"
                                         data-favorite="${isFavorite ? 'true' : 'false'}"
-                                        class="favorite-btn p-1.5 rounded-full ${favClasses} hover:text-neutral-600 hover:bg-neutral-100 transition-all cursor-pointer">
+                                        class="favorite-btn p-1.5 rounded-full ${favClasses} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                         <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
                                     </svg>
@@ -90,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                         title="Marquer comme écouté"
                                         data-album-id="${escapeHtml(album.id)}"
                                         data-listened="${isListened ? 'true' : 'false'}"
-                                        class="listened-btn p-1.5 rounded-full ${stateClasses} hover:text-neutral-600 hover:bg-neutral-100 transition-all cursor-pointer">
+                                        class="listened-btn p-1.5 rounded-full ${stateClasses} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                                     </svg>
@@ -148,18 +156,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const applyFavoriteState = (albumId, favorite) => {
         document.querySelectorAll(`.favorite-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.favorite = favorite ? 'true' : 'false';
-            btn.classList.toggle('text-neutral-300', !favorite);
+            btn.classList.toggle('text-faint', !favorite);
             btn.classList.toggle('text-brand-green', favorite);
-            btn.classList.toggle('bg-emerald-50', favorite);
+            btn.classList.toggle('bg-accent-soft', favorite);
         });
     };
 
     const applyListenedState = (albumId, listened) => {
         document.querySelectorAll(`.listened-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.listened = listened ? 'true' : 'false';
-            btn.classList.toggle('text-neutral-300', !listened);
+            btn.classList.toggle('text-faint', !listened);
             btn.classList.toggle('text-brand-green', listened);
-            btn.classList.toggle('bg-emerald-50', listened);
+            btn.classList.toggle('bg-accent-soft', listened);
         });
 
         document.querySelectorAll(`[data-rating-wrapper="${CSS.escape(albumId)}"]`).forEach((wrapper) => {

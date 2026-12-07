@@ -10,9 +10,19 @@
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <script>
+        (() => {
+            const stored = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
 </head>
-<body class="bg-brand-light text-neutral-800 antialiased font-sans min-h-screen flex flex-col">
-    <header class="bg-white border-b border-neutral-200 sticky top-0 z-50 shadow-xs">
+<body class="bg-page text-ink antialiased font-sans min-h-screen flex flex-col transition-colors duration-200">
+    <header class="bg-surface border-b border-edge sticky top-0 z-50 shadow-xs transition-colors duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
 
             <a href="{{ url('/') }}" class="flex items-center shrink-0 transition-opacity hover:opacity-90">
@@ -39,30 +49,45 @@
                             </svg>
                         </button>
                     </div>
-                    <div id="search-popover" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-neutral-200 overflow-hidden z-50">
-                        <div id="search-results" class="divide-y divide-neutral-100 max-h-72 overflow-y-auto overscroll-contain"></div>
+                    <div id="search-popover" class="hidden absolute top-full left-0 right-0 mt-2 bg-surface rounded-xl shadow-xl border border-edge overflow-hidden z-50">
+                        <div id="search-results" class="divide-y divide-edge max-h-72 overflow-y-auto overscroll-contain"></div>
                     </div>
                 </form>
 
                 <nav class="flex items-center gap-3">
+                    <button type="button"
+                            id="theme-toggle"
+                            title="Changer de thème"
+                            aria-label="Changer de thème"
+                            class="p-2 rounded-full text-muted hover:text-ink hover:bg-subtle transition-colors cursor-pointer">
+                        <!-- Icône Soleil (affichée en mode sombre) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <!-- Icône Lune (affichée en mode clair) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+
                     @auth
                         <div class="flex items-center gap-3">
-                            <a href="{{ url('/profile') }}" class="text-sm font-semibold text-neutral-800 hover:text-brand-green transition-colors">
+                            <a href="{{ url('/profile') }}" class="text-sm font-semibold text-ink hover:text-brand-green transition-colors">
                                 {{ Auth::user()->username }}
                             </a>
 
                             <form action="{{ route('logout') }}" method="POST" class="inline">
                                 @csrf
-                                <button type="submit" class="text-xs bg-neutral-200 hover:bg-neutral-300 text-neutral-700 font-medium px-3 py-1.5 rounded-full transition-colors cursor-pointer">
+                                <button type="submit" class="text-xs bg-subtle hover:bg-elevated text-muted hover:text-ink font-medium px-3 py-1.5 rounded-full transition-colors cursor-pointer">
                                     Déconnexion
                                 </button>
                             </form>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-neutral-700 hover:text-brand-green transition-colors">
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-muted hover:text-brand-green transition-colors">
                             Connexion
                         </a>
-                        <a href="{{ route('register') }}" class="text-sm font-semibold bg-neutral-900 hover:bg-neutral-800 text-white px-3.5 py-1.5 rounded-full transition-colors">
+                        <a href="{{ route('register') }}" class="text-sm font-semibold bg-ink hover:opacity-90 text-page px-3.5 py-1.5 rounded-full transition-colors">
                             Inscription
                         </a>
                     @endauth
@@ -102,7 +127,7 @@
         @yield('content')
     </main>
 
-    <footer class="bg-white border-t border-neutral-200 py-6 text-center text-xs text-neutral-500">
+    <footer class="bg-surface border-t border-edge py-6 text-center text-xs text-faint transition-colors duration-200">
         <p>Jukeboxd</p>
     </footer>
 
