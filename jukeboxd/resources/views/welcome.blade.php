@@ -13,6 +13,10 @@
                     <h1 class="mt-3 text-lg sm:text-xl font-bold text-neutral-900 tracking-tight">
                         {{ Auth::user()->username }}
                     </h1>
+                    <a href="{{ route('profile.edit') }}"
+                       class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 bg-white hover:bg-neutral-100 border border-neutral-300 px-3 py-1 rounded-full transition-colors">
+                        Modifier le profil
+                    </a>
                 </div>
             </div>
         </div>
