@@ -17,12 +17,46 @@
     <section class="bg-white p-6 sm:p-8 rounded-2xl shadow-xs border border-neutral-200">
         <div class="mb-5">
             <h2 class="text-lg font-bold text-neutral-900">Informations du profil</h2>
-            <p class="text-xs text-neutral-500 mt-1">Modifiez votre nom d'utilisateur et e-mail.</p>
+            <p class="text-xs text-neutral-500 mt-1">Modifiez votre profil</p>
         </div>
 
-        <form action="{{ route('profile.update') }}" method="POST" class="space-y-4">
+        <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @method('PATCH')
+
+            <!-- Avatar -->
+            <div>
+                <label class="block text-sm font-medium text-neutral-700 mb-2">Photo de profil</label>
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-full overflow-hidden bg-brand-green flex items-center justify-center text-black font-bold text-lg shrink-0 border border-neutral-200">
+                        <img id="avatar-preview"
+                             src="{{ $user->avatar_url ?? '' }}"
+                             alt="{{ $user->username }}"
+                             class="w-full h-full object-cover {{ $user->avatar_url ? '' : 'hidden' }}">
+                        <span id="avatar-initials" class="{{ $user->avatar_url ? 'hidden' : '' }}">
+                            {{ $user->initials }}
+                        </span>
+                    </div>
+
+                    <div class="flex-1 space-y-2">
+                        <input type="file"
+                               id="avatar"
+                               name="avatar"
+                               accept="image/png,image/jpeg,image/webp"
+                               class="block w-full text-xs text-neutral-600 file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-neutral-100 file:text-neutral-800 hover:file:bg-neutral-200 file:cursor-pointer cursor-pointer">
+
+                        @if ($user->avatar_url)
+                            <label class="inline-flex items-center gap-2 text-xs text-rose-600 cursor-pointer">
+                                <input type="checkbox" id="remove_avatar" name="remove_avatar" value="1" class="rounded border-neutral-300">
+                                Supprimer la photo
+                            </label>
+                        @endif
+                    </div>
+                </div>
+                @error('avatar', 'updateProfile')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
             <div>
                 <label for="username" class="block text-sm font-medium text-neutral-700 mb-1">Nom d'utilisateur</label>
@@ -50,6 +84,23 @@
                 @enderror
             </div>
 
+            <!-- Bio -->
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label for="bio" class="block text-sm font-medium text-neutral-700">Bio</label>
+                    <span id="bio-counter" class="text-xs text-neutral-400">{{ mb_strlen(old('bio', $user->bio ?? '')) }} / 250</span>
+                </div>
+                <textarea id="bio"
+                          name="bio"
+                          rows="3"
+                          maxlength="250"
+                          placeholder="Parlez de vos goûts musicaux, artistes préférés..."
+                          class="w-full px-4 py-2 rounded-xl border border-neutral-300 text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all resize-none">{{ old('bio', $user->bio) }}</textarea>
+                @error('bio', 'updateProfile')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="pt-2">
                 <button type="submit"
                         class="py-2.5 px-6 rounded-full bg-brand-green text-black font-semibold text-sm hover:opacity-90 transition-all cursor-pointer shadow-xs">
@@ -58,6 +109,48 @@
             </div>
         </form>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const avatarInput = document.getElementById('avatar');
+            const avatarPreview = document.getElementById('avatar-preview');
+            const avatarInitials = document.getElementById('avatar-initials');
+            const removeCheckbox = document.getElementById('remove_avatar');
+
+            if (avatarInput && avatarPreview && avatarInitials) {
+                avatarInput.addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                        avatarPreview.src = URL.createObjectURL(file);
+                        avatarPreview.classList.remove('hidden');
+                        avatarInitials.classList.add('hidden');
+                        if (removeCheckbox) removeCheckbox.checked = false;
+                    }
+                });
+            }
+
+            if (removeCheckbox && avatarPreview && avatarInitials) {
+                removeCheckbox.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        avatarPreview.classList.add('hidden');
+                        avatarInitials.classList.remove('hidden');
+                        if (avatarInput) avatarInput.value = '';
+                    } else if (avatarPreview.getAttribute('src')) {
+                        avatarPreview.classList.remove('hidden');
+                        avatarInitials.classList.add('hidden');
+                    }
+                });
+            }
+
+            const bioInput = document.getElementById('bio');
+            const bioCounter = document.getElementById('bio-counter');
+            if (bioInput && bioCounter) {
+                bioInput.addEventListener('input', () => {
+                    bioCounter.textContent = `${bioInput.value.length} / 250`;
+                });
+            }
+        });
+    </script>
 
     <section class="bg-white p-6 sm:p-8 rounded-2xl shadow-xs border border-neutral-200">
         <div class="mb-5">
