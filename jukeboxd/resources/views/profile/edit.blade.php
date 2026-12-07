@@ -28,12 +28,12 @@
             <div>
                 <label class="block text-sm font-medium text-neutral-700 mb-2">Photo de profil</label>
                 <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-full overflow-hidden bg-brand-green flex items-center justify-center text-black font-bold text-lg shrink-0 border border-neutral-200">
+                    <div class="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center text-black font-bold text-lg shrink-0">
                         <img id="avatar-preview"
                              src="{{ $user->avatar_url ?? '' }}"
                              alt="{{ $user->username }}"
                              class="w-full h-full object-cover {{ $user->avatar_url ? '' : 'hidden' }}">
-                        <span id="avatar-initials" class="{{ $user->avatar_url ? 'hidden' : '' }}">
+                        <span id="avatar-initials" class="w-full h-full bg-brand-green flex items-center justify-center {{ $user->avatar_url ? 'hidden' : '' }}">
                             {{ $user->initials }}
                         </span>
                     </div>

@@ -6,26 +6,36 @@
 @auth
     <div class="max-w-4xl mx-auto px-4 py-6">
         
-        <!-- En-tête du Profil -->
-        <div class="flex flex-col items-center">
-            <div class="flex items-center justify-center gap-10 sm:gap-14">
-                <div class="flex flex-col items-center">
-                    <h1 class="mt-3 text-lg sm:text-xl font-bold text-neutral-900 tracking-tight">
-                        {{ Auth::user()->username }}
-                    </h1>
-                    <a href="{{ route('profile.edit') }}"
-                       class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 bg-white hover:bg-neutral-100 border border-neutral-300 px-3 py-1 rounded-full transition-colors">
-                        Modifier le profil
-                    </a>
-                </div>
-            </div>
-        </div>
-
         @php
             $user = Auth::user();
             $activeTab = request('tab', 'profile');
             $listenedAlbums = $user->albums()->with('artist')->get();
         @endphp
+
+        <div class="flex flex-col items-center">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden flex items-center justify-center text-black font-bold text-2xl shadow-xs">
+                @if ($user->avatar_url)
+                    <img src="{{ $user->avatar_url }}" alt="{{ $user->username }}" class="w-full h-full object-cover">
+                @else
+                    <span class="w-full h-full bg-brand-green flex items-center justify-center">{{ $user->initials }}</span>
+                @endif
+            </div>
+
+            <h1 class="mt-3 text-lg sm:text-xl font-bold text-neutral-900 tracking-tight">
+                {{ $user->username }}
+            </h1>
+
+            @if (!empty($user->bio))
+                <p class="mt-1.5 max-w-md text-center text-sm text-neutral-600 leading-relaxed">
+                    {{ $user->bio }}
+                </p>
+            @endif
+
+            <a href="{{ route('profile.edit') }}"
+               class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 bg-white hover:bg-neutral-100 border border-neutral-300 px-3.5 py-1.5 rounded-full transition-colors">
+                Modifier le profil
+            </a>
+        </div>
 
         <div class="mt-8 border-b border-neutral-300">
             <div class="flex justify-center gap-12 sm:gap-16">
