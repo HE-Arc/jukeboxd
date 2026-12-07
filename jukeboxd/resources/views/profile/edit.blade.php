@@ -9,7 +9,7 @@
         <h1 class="text-2xl sm:text-3xl font-light text-ink tracking-tight">
             Paramètres du compte
         </h1>
-        <a href="{{ route('profile') }}" class="text-sm font-medium text-muted hover:text-brand-green transition-colors">
+        <a href="{{ route('profile') }}" class="text-sm font-medium text-muted hover:text-accent transition-colors">
             &larr; Retour au profil
         </a>
     </div>
@@ -46,7 +46,7 @@
                                class="block w-full text-xs text-muted file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-subtle file:text-ink hover:file:bg-elevated file:cursor-pointer cursor-pointer">
 
                         @if ($user->avatar_url)
-                            <label class="inline-flex items-center gap-2 text-xs text-rose-500 cursor-pointer">
+                            <label class="inline-flex items-center gap-2 text-xs text-danger cursor-pointer">
                                 <input type="checkbox" id="remove_avatar" name="remove_avatar" value="1" class="rounded border-edge-strong">
                                 Supprimer la photo
                             </label>
@@ -54,7 +54,7 @@
                     </div>
                 </div>
                 @error('avatar', 'updateProfile')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -67,7 +67,7 @@
                        required
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('username', 'updateProfile')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -80,7 +80,7 @@
                        required
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('email', 'updateProfile')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -97,7 +97,7 @@
                           placeholder="Parlez de vos goûts musicaux, artistes préférés..."
                           class="w-full px-4 py-2 rounded-xl bg-page text-ink placeholder-faint border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all resize-none">{{ old('bio', $user->bio) }}</textarea>
                 @error('bio', 'updateProfile')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -171,7 +171,7 @@
                        required
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('current_password', 'updatePassword')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -184,7 +184,7 @@
                        required
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('password', 'updatePassword')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -209,7 +209,7 @@
 
     <section class="bg-surface p-6 sm:p-8 rounded-2xl shadow-xs border border-rose-500/30">
         <div class="mb-5">
-            <h2 class="text-lg font-bold text-rose-500">Supprimer le compte</h2>
+            <h2 class="text-lg font-bold text-danger">Supprimer le compte</h2>
             <p class="text-xs text-muted mt-1">
                 Une fois votre compte supprimé, toutes vos notes et favoris seront effacés
             </p>
@@ -231,7 +231,7 @@
                        required
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 transition-all">
                 @error('password', 'deleteAccount')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 

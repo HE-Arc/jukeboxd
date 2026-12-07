@@ -39,10 +39,10 @@
 
         <div class="mt-8 border-b border-edge">
             <div class="flex justify-center gap-12 sm:gap-16">
-                <a href="{{ url('/profile') }}" class="pb-2 text-sm sm:text-base font-bold {{ $activeTab !== 'albums' ? 'text-ink border-b-2 border-brand-green' : 'text-muted hover:text-ink' }} cursor-pointer">
+                <a href="{{ url('/profile') }}" class="pb-2 text-sm sm:text-base font-bold {{ $activeTab !== 'albums' ? 'text-ink border-b-2 border-accent' : 'text-muted hover:text-ink' }} cursor-pointer">
                     Profil
                 </a>
-                <a href="{{ url('/profile?tab=albums') }}" class="pb-2 text-sm sm:text-base font-bold {{ $activeTab === 'albums' ? 'text-ink border-b-2 border-brand-green' : 'text-muted hover:text-ink' }} cursor-pointer">
+                <a href="{{ url('/profile?tab=albums') }}" class="pb-2 text-sm sm:text-base font-bold {{ $activeTab === 'albums' ? 'text-ink border-b-2 border-accent' : 'text-muted hover:text-ink' }} cursor-pointer">
                     Albums
                 </a>
             </div>
@@ -80,7 +80,7 @@
                                         title="Retirer des favoris"
                                         data-album-id="{{ $album->spotify_album_id }}"
                                         data-favorite="true"
-                                        class="favorite-btn p-1.5 rounded-full text-brand-green bg-accent-soft hover:text-ink hover:bg-subtle transition-all shrink-0 cursor-pointer">
+                                        class="favorite-btn p-1.5 rounded-full text-accent bg-accent-soft hover:text-ink hover:bg-subtle transition-all shrink-0 cursor-pointer">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                         <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
                                     </svg>
@@ -146,7 +146,7 @@
                                             title="{{ $isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
                                             data-album-id="{{ $album->spotify_album_id }}"
                                             data-favorite="{{ $isFavorite ? 'true' : 'false' }}"
-                                            class="favorite-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full {{ $isFavorite ? 'text-brand-green bg-accent-soft' : 'text-faint' }} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
+                                            class="favorite-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full {{ $isFavorite ? 'text-accent bg-accent-soft' : 'text-faint' }} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="{{ $isCompact ? 'w-3.5 h-3.5' : 'w-5 h-5' }} pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                             <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
                                         </svg>
@@ -156,7 +156,7 @@
                                             title="Retirer des albums écoutés"
                                             data-album-id="{{ $album->spotify_album_id }}"
                                             data-listened="true"
-                                            class="listened-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full text-brand-green bg-accent-soft hover:text-ink hover:bg-subtle transition-all cursor-pointer">
+                                            class="listened-btn {{ $isCompact ? 'p-0.5' : 'p-1.5' }} rounded-full text-accent bg-accent-soft hover:text-ink hover:bg-subtle transition-all cursor-pointer">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="{{ $isCompact ? 'w-3.5 h-3.5' : 'w-5 h-5' }} pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                                         </svg>
@@ -180,7 +180,7 @@
     <!-- Vue invité -->
     <div class="text-center py-16">
         <h1 class="text-4xl sm:text-5xl font-extrabold text-ink tracking-tight">
-            <span class="text-brand-green">Jukeboxd</span>
+            <span class="text-accent">Jukeboxd</span>
         </h1>
 
         <div class="mt-8 flex justify-center gap-4">

@@ -69,8 +69,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isFavorite = Boolean(album.is_favorite);
                 const rating = Number(album.rating || 0);
                 const ratingWidth = (rating / 5) * 100;
-                const stateClasses = isListened ? 'text-brand-green bg-accent-soft' : 'text-faint';
-                const favClasses = isFavorite ? 'text-brand-green bg-accent-soft' : 'text-faint';
+                const stateClasses = isListened ? 'text-accent bg-accent-soft' : 'text-faint';
+                const favClasses = isFavorite ? 'text-accent bg-accent-soft' : 'text-faint';
 
                 return `
                     <div class="p-2.5 text-left select-none">
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                         </div>
                         <div data-rating-wrapper="${escapeHtml(album.id)}" class="${isListened ? '' : 'hidden'} pl-13">
-                            <div class="relative inline-block w-fit text-xl leading-none select-none mt-1 text-brand-green font-mono tracking-wider" data-star-rating="${escapeHtml(album.id)}">
+                            <div class="relative inline-block w-fit text-xl leading-none select-none mt-1 text-accent font-mono tracking-wider" data-star-rating="${escapeHtml(album.id)}">
                                 <span>☆☆☆☆☆</span>
                                 <span class="star-fill absolute top-0 left-0 overflow-hidden pointer-events-none whitespace-nowrap" style="width: ${ratingWidth}%">★★★★★</span>
                                 <input type="range" min="0" max="5" step="0.5" value="${rating}"
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll(`.favorite-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.favorite = favorite ? 'true' : 'false';
             btn.classList.toggle('text-faint', !favorite);
-            btn.classList.toggle('text-brand-green', favorite);
+            btn.classList.toggle('text-accent', favorite);
             btn.classList.toggle('bg-accent-soft', favorite);
         });
     };
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll(`.listened-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.listened = listened ? 'true' : 'false';
             btn.classList.toggle('text-faint', !listened);
-            btn.classList.toggle('text-brand-green', listened);
+            btn.classList.toggle('text-accent', listened);
             btn.classList.toggle('bg-accent-soft', listened);
         });
 

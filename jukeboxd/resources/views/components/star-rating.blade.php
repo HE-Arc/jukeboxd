@@ -1,6 +1,6 @@
 @props(['rating' => 0, 'albumId' => null, 'compact' => false])
 
-<div class="relative inline-block w-fit {{ $compact ? 'text-lg mt-1.5' : 'text-2xl mt-2' }} leading-none select-none text-brand-green font-mono tracking-wider"
+<div class="relative inline-block w-fit {{ $compact ? 'text-lg mt-1.5' : 'text-2xl mt-2' }} leading-none select-none text-accent font-mono tracking-wider"
      @if($albumId) data-star-rating="{{ $albumId }}" @endif>
     <span>☆☆☆☆☆</span>
 

@@ -41,7 +41,7 @@
                                autocomplete="off"
                                placeholder="Rechercher un album, artiste..." 
                                value="{{ request('q') }}"
-                               class="w-48 sm:w-72 md:w-80 h-10 pl-4 pr-10 rounded-full bg-brand-green text-black placeholder-neutral-700 text-sm font-medium border border-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-neutral-900 transition-all" />
+                               class="w-48 sm:w-72 md:w-80 h-10 pl-4 pr-10 rounded-full bg-brand-green text-black placeholder-neutral-900 text-sm font-medium border border-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-neutral-900 transition-all" />
                         
                         <button type="submit" aria-label="Rechercher" class="absolute right-3 text-neutral-900 hover:scale-110 transition-transform">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -72,7 +72,7 @@
 
                     @auth
                         <div class="flex items-center gap-3">
-                            <a href="{{ url('/profile') }}" class="text-sm font-semibold text-ink hover:text-brand-green transition-colors">
+                            <a href="{{ url('/profile') }}" class="text-sm font-semibold text-ink hover:text-accent transition-colors">
                                 {{ Auth::user()->username }}
                             </a>
 
@@ -84,7 +84,7 @@
                             </form>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-muted hover:text-brand-green transition-colors">
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-muted hover:text-accent transition-colors">
                             Connexion
                         </a>
                         <a href="{{ route('register') }}" class="text-sm font-semibold bg-ink hover:opacity-90 text-page px-3.5 py-1.5 rounded-full transition-colors">
@@ -100,19 +100,19 @@
     @if (session('success') || session('info') || $errors->any())
         <div class="max-w-5xl mx-auto w-full px-4 pt-4">
             @if (session('success'))
-                <div class="bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg text-sm mb-3">
+                <div class="bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 px-4 py-3 rounded-lg text-sm mb-3">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if (session('info'))
-                <div class="bg-blue-50 border border-blue-300 text-blue-800 px-4 py-3 rounded-lg text-sm mb-3">
+                <div class="bg-blue-50 dark:bg-blue-950/70 border border-blue-300 dark:border-blue-800 text-blue-900 dark:text-blue-200 px-4 py-3 rounded-lg text-sm mb-3">
                     {{ session('info') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-lg text-sm mb-3">
+                <div class="bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200 px-4 py-3 rounded-lg text-sm mb-3">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
