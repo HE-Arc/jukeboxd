@@ -26,7 +26,7 @@
 
             <!-- Avatar -->
             <div>
-                <label class="block text-sm font-medium text-muted mb-2">Photo de profil</label>
+                <label for="avatar" class="block text-sm font-medium text-muted mb-2">Photo de profil</label>
                 <div class="flex items-center gap-4">
                     <div class="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center text-black font-bold text-lg shrink-0">
                         <img id="avatar-preview"
@@ -43,6 +43,7 @@
                                id="avatar"
                                name="avatar"
                                accept="image/png,image/jpeg,image/webp"
+                               @error('avatar', 'updateProfile') aria-invalid="true" aria-describedby="avatar-error" @enderror
                                class="block w-full text-xs text-muted file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-subtle file:text-ink hover:file:bg-elevated file:cursor-pointer cursor-pointer">
 
                         @if ($user->avatar_url)
@@ -54,7 +55,7 @@
                     </div>
                 </div>
                 @error('avatar', 'updateProfile')
-                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    <p id="avatar-error" class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -65,9 +66,10 @@
                        name="username"
                        value="{{ old('username', $user->username) }}"
                        required
+                       @error('username', 'updateProfile') aria-invalid="true" aria-describedby="username-error" @enderror
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('username', 'updateProfile')
-                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    <p id="username-error" class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -78,9 +80,10 @@
                        name="email"
                        value="{{ old('email', $user->email) }}"
                        required
+                       @error('email', 'updateProfile') aria-invalid="true" aria-describedby="email-error" @enderror
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('email', 'updateProfile')
-                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    <p id="email-error" class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -88,16 +91,17 @@
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <label for="bio" class="block text-sm font-medium text-muted">Bio</label>
-                    <span id="bio-counter" class="text-xs text-faint">{{ mb_strlen(old('bio', $user->bio ?? '')) }} / 250</span>
+                    <span id="bio-counter" aria-live="polite" class="text-xs text-faint">{{ mb_strlen(old('bio', $user->bio ?? '')) }} / 250</span>
                 </div>
                 <textarea id="bio"
                           name="bio"
                           rows="3"
                           maxlength="250"
                           placeholder="Parlez de vos goûts musicaux, artistes préférés..."
+                          @error('bio', 'updateProfile') aria-invalid="true" aria-describedby="bio-error" @enderror
                           class="w-full px-4 py-2 rounded-xl bg-page text-ink placeholder-faint border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all resize-none">{{ old('bio', $user->bio) }}</textarea>
                 @error('bio', 'updateProfile')
-                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    <p id="bio-error" class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -169,9 +173,10 @@
                        name="current_password"
                        autocomplete="current-password"
                        required
+                       @error('current_password', 'updatePassword') aria-invalid="true" aria-describedby="current-password-error" @enderror
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('current_password', 'updatePassword')
-                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    <p id="current-password-error" class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -182,9 +187,10 @@
                        name="password"
                        autocomplete="new-password"
                        required
+                       @error('password', 'updatePassword') aria-invalid="true" aria-describedby="password-error" @enderror
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('password', 'updatePassword')
-                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    <p id="password-error" class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -229,9 +235,10 @@
                        name="password"
                        autocomplete="current-password"
                        required
+                       @error('password', 'deleteAccount') aria-invalid="true" aria-describedby="delete-password-error" @enderror
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 transition-all">
                 @error('password', 'deleteAccount')
-                    <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    <p id="delete-password-error" class="text-xs text-danger mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
