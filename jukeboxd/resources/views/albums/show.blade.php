@@ -84,12 +84,13 @@
 
         @if (count($tracks) > 0)
             <table class="w-full text-left text-sm border-collapse">
+                <caption class="sr-only">Liste des pistes de l'album {{ $album->title }}</caption>
                 <thead>
                     <tr class="border-b border-edge-strong text-muted">
-                        <th class="py-2 pr-3 w-10">#</th>
-                        <th class="py-2 pr-3">Titre</th>
-                        <th class="py-2 pr-3">Artistes</th>
-                        <th class="py-2 text-right w-16">Durée</th>
+                        <th scope="col" class="py-2 pr-3 w-10">#</th>
+                        <th scope="col" class="py-2 pr-3">Titre</th>
+                        <th scope="col" class="py-2 pr-3">Artistes</th>
+                        <th scope="col" class="py-2 text-right w-16">Durée</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-edge">

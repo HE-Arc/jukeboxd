@@ -68,7 +68,7 @@
                     </div>
                 </form>
 
-                <nav class="flex items-center gap-3">
+                <nav aria-label="Navigation principale" class="flex items-center gap-3">
                     <button type="button"
                             id="theme-toggle"
                             title="Changer de thème"

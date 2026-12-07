@@ -37,16 +37,20 @@
             </a>
         </div>
 
-        <div class="mt-8 border-b border-edge">
+        <nav aria-label="Sections du profil" class="mt-8 border-b border-edge">
             <div class="flex justify-center gap-12 sm:gap-16">
-                <a href="{{ url('/profile') }}" class="pb-2 text-sm sm:text-base font-bold {{ $activeTab !== 'albums' ? 'text-ink border-b-2 border-accent' : 'text-muted hover:text-ink' }} cursor-pointer">
+                <a href="{{ url('/profile') }}"
+                   @if($activeTab !== 'albums') aria-current="page" @endif
+                   class="pb-2 text-sm sm:text-base font-bold {{ $activeTab !== 'albums' ? 'text-ink border-b-2 border-accent' : 'text-muted hover:text-ink' }} cursor-pointer">
                     Profil
                 </a>
-                <a href="{{ url('/profile?tab=albums') }}" class="pb-2 text-sm sm:text-base font-bold {{ $activeTab === 'albums' ? 'text-ink border-b-2 border-accent' : 'text-muted hover:text-ink' }} cursor-pointer">
+                <a href="{{ url('/profile?tab=albums') }}"
+                   @if($activeTab === 'albums') aria-current="page" @endif
+                   class="pb-2 text-sm sm:text-base font-bold {{ $activeTab === 'albums' ? 'text-ink border-b-2 border-accent' : 'text-muted hover:text-ink' }} cursor-pointer">
                     Albums
                 </a>
             </div>
-        </div>
+        </nav>
 
         @if ($activeTab !== 'albums')
             <div id="profile-favorites-section" class="mt-8">
