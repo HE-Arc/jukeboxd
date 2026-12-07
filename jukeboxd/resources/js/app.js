@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                         </div>
                         <div data-rating-wrapper="${escapeHtml(album.id)}" class="${isListened ? '' : 'hidden'} pl-13">
-                            <div class="relative inline-block w-fit text-xl leading-none select-none mt-1 text-accent font-mono tracking-wider" data-star-rating="${escapeHtml(album.id)}">
+                            <div class="relative inline-block w-fit text-xl leading-none select-none mt-1 text-accent font-mono tracking-wider rounded-sm focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-surface" data-star-rating="${escapeHtml(album.id)}">
                                 <span>☆☆☆☆☆</span>
                                 <span class="star-fill absolute top-0 left-0 overflow-hidden pointer-events-none whitespace-nowrap" style="width: ${ratingWidth}%">★★★★★</span>
                                 <input type="range" min="0" max="5" step="0.5" value="${rating}"
@@ -235,11 +235,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (res.ok) {
+            if (res.ok && !ratingInput.closest('#profile-listened-section')) {
                 await refreshProfileSection();
             }
         } catch {
             // Ignore transient network error
+        }
+    });
+
+    // Close search popover on Escape key (WCAG 1.4.13)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !popover.classList.contains('hidden')) {
+            const wasInsidePopover = popover.contains(document.activeElement);
+            popover.classList.add('hidden');
+            if (wasInsidePopover) {
+                input.focus();
+            }
         }
     });
 

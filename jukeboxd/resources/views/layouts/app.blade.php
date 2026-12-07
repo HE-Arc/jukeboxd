@@ -24,6 +24,11 @@
     </script>
 </head>
 <body class="bg-page text-ink antialiased font-sans min-h-screen flex flex-col transition-colors duration-200">
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-brand-green focus:text-black focus:font-semibold focus:text-sm focus:shadow-lg">
+        Aller au contenu principal
+    </a>
+
     <header class="bg-surface border-b border-edge sticky top-0 z-50 shadow-xs transition-colors duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
 
@@ -129,7 +134,7 @@
         </div>
     @endif
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main id="main-content" tabindex="-1" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 focus:outline-hidden">
         @yield('content')
     </main>
 
