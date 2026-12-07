@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Jukeboxd') }} - @yield('title', 'Musique & Albums')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logos/icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logos/icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
@@ -28,8 +30,12 @@
             <a href="{{ url('/') }}" class="flex items-center shrink-0 transition-opacity hover:opacity-90">
                 <img src="{{ asset('images/logos/logo.png') }}" 
                      alt="Jukeboxd Logo" 
-                     class="h-10 w-auto object-contain"
+                     class="h-10 w-auto object-contain block dark:hidden"
                      onerror="this.onerror=null; this.src='https://dummyimage.com/180x40/39C142/ffffff&text=Jukeboxd';">
+                <img src="{{ asset('images/logos/logo-white.png') }}" 
+                     alt="Jukeboxd Logo" 
+                     class="h-10 w-auto object-contain hidden dark:block"
+                     onerror="this.onerror=null; this.src='https://dummyimage.com/180x40/1E1E1E/ffffff&text=Jukeboxd';">
             </a>
 
             <div class="flex items-center gap-4 sm:gap-6">
