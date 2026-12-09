@@ -15,7 +15,7 @@ class AuthController extends Controller
 
     public function register(Request $request) {
         $credentials = $request->validate([
-            'username' => 'required|string|max:50|unique:users',
+            'username' => 'required|string|min:3|max:50|unique:users',
             'email'    => 'required|email|max:255|unique:users',
             'password' => 'required|min:8|confirmed',
         ]);
