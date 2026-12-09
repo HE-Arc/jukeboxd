@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Album;
+use App\Models\Artist;
 use Exception;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
@@ -47,5 +49,107 @@ class SpotifyService
     {
         return Http::withToken($this->getAccessToken())
             ->baseUrl($this->apiUrl);
+    }
+
+    /**
+     * Search for albums on Spotify and normalize the results with automatic caching.
+     *
+     * @return array<int, array{id: string, title: string, artist: string, cover_url: string|null, year: string|null}>
+     */
+    public function search(string $query, int $limit = 10): array
+    {
+        $query = trim($query);
+
+        if (mb_strlen($query) < 2) {
+            return [];
+        }
+
+        $safeLimit = max(1, min(10, $limit));
+        $cacheKey = 'spotify_search_' . md5(mb_strtolower($query)) . "_{$safeLimit}";
+
+        return Cache::remember($cacheKey, now()->addHour(), function () use ($query, $safeLimit) {
+            $response = $this->client()->get('/search', [
+                'q' => $query,
+                'type' => 'album,artist',
+                'limit' => $safeLimit,
+            ]);
+
+            if ($response->failed()) {
+                return [];
+            }
+
+            return collect($response->json('albums.items', []))->map(fn (array $album): array => [
+                'id' => $album['id'],
+                'title' => $album['name'],
+                'artist' => collect($album['artists'] ?? [])->pluck('name')->implode(', '),
+                'cover_url' => $album['images'][0]['url'] ?? null,
+                'year' => !empty($album['release_date']) ? substr($album['release_date'], 0, 4) : null,
+            ])->all();
+        });
+    }
+
+    /**
+     * Find an album in local database or fetch it from Spotify and store it
+     */
+    public function findOrCreateAlbum(string $spotifyAlbumId): ?Album
+    {
+        $existing = Album::find($spotifyAlbumId);
+        if ($existing && $existing->tracks !== null) {
+            return $existing;
+        }
+
+        $response = $this->client()->get("/albums/{$spotifyAlbumId}");
+
+        if ($response->failed()) {
+            return $existing;
+        }
+
+        $data = $response->json();
+        $primaryArtist = $data['artists'][0] ?? null;
+
+        if (!$primaryArtist || empty($data['id'])) {
+            return $existing;
+        }
+
+        $artist = Artist::firstOrCreate(
+            ['spotify_artist_id' => $primaryArtist['id']],
+            ['name' => $primaryArtist['name']]
+        );
+
+        $rawDate = $data['release_date'] ?? '1970-01-01';
+        $releaseDate = match (strlen($rawDate)) {
+            4 => "{$rawDate}-01-01",
+            7 => "{$rawDate}-01",
+            default => $rawDate,
+        };
+
+        $tracks = collect($data['tracks']['items'] ?? [])->map(fn (array $track): array => [
+            'id' => $track['id'] ?? null,
+            'track_number' => $track['track_number'] ?? 1,
+            'name' => $track['name'] ?? '',
+            'duration_ms' => (int) ($track['duration_ms'] ?? 0),
+            'explicit' => (bool) ($track['explicit'] ?? false),
+            'artists' => collect($track['artists'] ?? [])->pluck('name')->implode(', '),
+            'spotify_url' => $track['external_urls']['spotify'] ?? null,
+        ])->all();
+
+        $copyrights = collect($data['copyrights'] ?? [])->pluck('text')->unique()->implode(' • ');
+
+        return Album::updateOrCreate(
+            ['spotify_album_id' => $data['id']],
+            [
+                'title' => $data['name'],
+                'cover_url' => $data['images'][0]['url'] ?? '',
+                'release_date' => $releaseDate,
+                'spotify_artist_id' => $artist->spotify_artist_id,
+                'album_type' => $data['album_type'] ?? 'album',
+                'total_tracks' => (int) ($data['total_tracks'] ?? count($tracks)),
+                'label' => $data['label'] ?? null,
+                'popularity' => isset($data['popularity']) ? (int) $data['popularity'] : null,
+                'spotify_url' => $data['external_urls']['spotify'] ?? null,
+                'copyrights' => $copyrights ?: null,
+                'tracks' => $tracks,
+            ]
+        );
     }
 }

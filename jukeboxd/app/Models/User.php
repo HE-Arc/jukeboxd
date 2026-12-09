@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['username', 'email', 'password'])]
+#[Fillable(['username', 'email', 'password', 'avatar_path', 'bio'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -50,6 +51,24 @@ class User extends Authenticatable
      */
     public function albums(): BelongsToMany
     {
-        return $this->belongsToMany(Album::class, 'ratings', 'user_id', 'spotify_album_id')->withPivot(['rating', 'is_favorite']);
+        return $this->belongsToMany(Album::class, 'ratings', 'user_id', 'spotify_album_id')
+            ->withPivot(['rating', 'is_favorite'])
+            ->orderByDesc('ratings.rowid');
+    }
+
+    /**
+     * Public URL for the user's avatar, or null if none is set.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar_path ? Storage::url($this->avatar_path) : null;
+    }
+
+    /**
+     * Uppercase initials fallback derived from the username.
+     */
+    public function getInitialsAttribute(): string
+    {
+        return mb_strtoupper(mb_substr($this->username ?? '', 0, 2));
     }
 }

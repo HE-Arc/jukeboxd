@@ -9,7 +9,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['spotify_album_id', 'title', 'cover_url', 'release_date', 'spotify_artist_id'])]
+#[Fillable([
+    'spotify_album_id',
+    'title',
+    'cover_url',
+    'release_date',
+    'spotify_artist_id',
+    'album_type',
+    'total_tracks',
+    'label',
+    'popularity',
+    'spotify_url',
+    'copyrights',
+    'tracks',
+])]
 class Album extends Model
 {
     use HasFactory;
@@ -21,12 +34,15 @@ class Album extends Model
     public $timestamps = false;
 
     /**
-     * Cast date directly to date format
+     * Cast date and JSON tracks attributes
      */
     protected function casts(): array
     {
         return [
             'release_date' => 'date',
+            'total_tracks' => 'integer',
+            'popularity' => 'integer',
+            'tracks' => 'array',
         ];
     }
 

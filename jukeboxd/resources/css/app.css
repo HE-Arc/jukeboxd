@@ -1,11 +1,57 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme {
+:root {
+    --bg-page: #F8F8F8;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F3F4F6;
+    --bg-elevated: #E5E7EB;
+    --bg-accent-soft: #DCFCE7;
+    --text-ink: #171717;
+    --text-muted: #525252;
+    --text-faint: #636363;
+    --text-accent: #15803D;
+    --text-danger: #BE123C;
+    --border-edge: #E5E5E5;
+    --border-strong: #D4D4D4;
+}
+
+.dark {
+    --bg-page: #121212;
+    --bg-surface: #1E1E1E;
+    --bg-subtle: #2A2A2A;
+    --bg-elevated: #333333;
+    --bg-accent-soft: rgba(57, 193, 66, 0.16);
+    --text-ink: #F5F5F5;
+    --text-muted: #A8A8A8;
+    --text-faint: #949494;
+    --text-accent: #39C142;
+    --text-danger: #FB7185;
+    --border-edge: #2E2E2E;
+    --border-strong: #4A4A4A;
+}
+
+@theme inline {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-page: var(--bg-page);
+    --color-surface: var(--bg-surface);
+    --color-subtle: var(--bg-subtle);
+    --color-elevated: var(--bg-elevated);
+    --color-accent-soft: var(--bg-accent-soft);
+    --color-ink: var(--text-ink);
+    --color-muted: var(--text-muted);
+    --color-faint: var(--text-faint);
+    --color-accent: var(--text-accent);
+    --color-danger: var(--text-danger);
+    --color-edge: var(--border-edge);
+    --color-edge-strong: var(--border-strong);
 
     --color-brand-green: #39C142;
     --color-brand-gray: #5A5A5A;
@@ -14,5 +60,22 @@
     --color-brand-orange: #EE964B;
     --color-primary: #39C142;
     --color-secondary: #5A5A5A;
-    --color-surface: #F8F8F8;
+}
+
+@layer base {
+    :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+        outline: 2px solid var(--text-accent);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
 }
