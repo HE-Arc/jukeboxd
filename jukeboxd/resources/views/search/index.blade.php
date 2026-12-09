@@ -3,16 +3,43 @@
 @section('title', $query !== '' ? 'Recherche : ' . $query : 'Recherche')
 
 @section('content')
-<div class="max-w-6xl mx-auto py-4">
+@php
+    $users = $users ?? collect();
+    $followingIds = $followingIds ?? [];
+@endphp
 
-    <div class="mb-8">
+<div class="max-w-6xl mx-auto py-4 space-y-10">
+
+    <div>
         <h1 class="text-2xl sm:text-3xl font-light text-ink tracking-tight">
-            {{ $query !== '' ? "Résultats pour \"{$query}\"" : 'Rechercher un album ou un artiste' }}
+            {{ $query !== '' ? "Résultats pour \"{$query}\"" : 'Rechercher un album, un artiste ou un membre' }}
         </h1>
     </div>
 
+    @if (count($users) > 0)
+        <section aria-labelledby="search-users-heading">
+            <h2 id="search-users-heading" class="text-lg font-semibold text-ink mb-4">
+                Membres
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach ($users as $listedUser)
+                    @include('users._card', [
+                        'listedUser' => $listedUser,
+                        'followingIds' => $followingIds,
+                    ])
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if (count($albums) > 0)
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-5">
+        <section aria-labelledby="search-albums-heading">
+            @if (count($users) > 0)
+                <h2 id="search-albums-heading" class="text-lg font-semibold text-ink mb-4">
+                    Albums
+                </h2>
+            @endif
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-5">
             @foreach ($albums as $album)
                 <div class="flex flex-col">
                     <a href="{{ route('albums.show', $album['id']) }}" class="block aspect-square bg-subtle rounded-md overflow-hidden shadow-xs relative">
@@ -75,15 +102,18 @@
                     </div>
                 </div>
             @endforeach
-        </div>
-    @else
+            </div>
+        </section>
+    @endif
+
+    @if (count($users) === 0 && count($albums) === 0)
         <div class="text-center py-16 bg-surface rounded-xl border border-edge text-muted text-sm">
             @if ($query === '')
-                Utilisez la barre de recherche ci-dessus pour explorer des albums.
+                Utilisez la barre de recherche ci-dessus pour explorer des albums ou des membres.
             @elseif (mb_strlen($query) < 2)
                 Veuillez saisir au moins 2 caractères pour effectuer une recherche.
             @else
-                Aucun album trouvé pour « {{ $query }} ».
+                Aucun résultat trouvé pour « {{ $query }} ».
             @endif
         </div>
     @endif

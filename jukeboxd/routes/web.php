@@ -64,7 +64,7 @@ Route::post('/users/{user:username}/follow', [FollowerController::class, 'toggle
     ->middleware('auth')
     ->name('users.follow');
 
-// Route::get('/users/{user:username}/followers', [FollowerController::class, 'followers'])->name('users.followers');
+Route::get('/users/{user:username}/followers', [FollowerController::class, 'followers'])->name('users.followers');
 Route::get('/users/{user:username}/following', [FollowerController::class, 'following'])->name('users.following');
 
 
