@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FollowerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SearchController;
+use App\Models\Follow;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -54,5 +56,15 @@ Route::get('/search/live', [SearchController::class, 'live'])->name('search.live
 // Albums
 Route::get('/albums/{spotify_album_id}', [AlbumController::class, 'show'])->name('albums.show');
 
+
+// Followers
+Route::get('/users/{user:username}', [FollowerController::class, 'show'])->name('users.show');
+
+Route::post('/users/{user:username}/follow', [FollowerController::class, 'toggleFollow'])
+    ->middleware('auth')
+    ->name('users.follow');
+
+// Route::get('/users/{user:username}/followers', [FollowerController::class, 'followers'])->name('users.followers');
+Route::get('/users/{user:username}/following', [FollowerController::class, 'following'])->name('users.following');
 
 
