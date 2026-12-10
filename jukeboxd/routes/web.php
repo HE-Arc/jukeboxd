@@ -6,12 +6,9 @@ use App\Http\Controllers\FollowerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SearchController;
-use App\Models\Follow;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [ProfileController::class, 'show']);
 
 // Register
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -26,9 +23,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Profile
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', function () {
-        return view('welcome');
-    })->name('profile');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
 
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

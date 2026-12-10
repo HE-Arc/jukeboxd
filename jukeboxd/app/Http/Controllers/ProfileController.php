@@ -12,6 +12,27 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
+     * Show the home page or authenticated user's profile
+     */
+    public function show(Request $request): View
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return view('welcome');
+        }
+
+        $user->loadCount(['followers', 'following']);
+
+        return view('welcome', [
+            'profileUser' => $user,
+            'activeTab' => $request->query('tab', 'profile'),
+            'favoriteAlbums' => $user->albums()->with('artist')->wherePivot('is_favorite', true)->take(4)->get(),
+            'listenedAlbums' => $user->albums()->with('artist')->get(),
+        ]);
+    }
+
+    /**
      * Show the profile editing page
      */
     public function edit(Request $request): View

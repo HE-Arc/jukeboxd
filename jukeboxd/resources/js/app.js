@@ -44,7 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Cancel previous request if still flying
         if (abortController) {
             abortController.abort();
         }
@@ -62,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!albums || albums.length === 0) {
                 results.innerHTML = `
-                    <div class="p-4 text-center text-xs text-muted">
+                    <div class="search-empty">
                         Aucun résultat
                     </div>
                 `;
@@ -73,38 +72,36 @@ document.addEventListener('DOMContentLoaded', () => {
             results.innerHTML = albums.map(album => {
                 const albumUrl = `/albums/${encodeURIComponent(album.id)}`;
                 const cover = album.cover_url
-                    ? `<a href="${albumUrl}" class="shrink-0"><img src="${escapeHtml(album.cover_url)}" alt="${escapeHtml(album.title)}" class="w-10 h-10 rounded-md object-cover bg-subtle" /></a>`
-                    : `<a href="${albumUrl}" class="w-10 h-10 rounded-md bg-elevated flex items-center justify-center text-[10px] text-muted font-medium shrink-0">♫</a>`;
+                    ? `<a href="${albumUrl}" class="popover-cover-link"><img src="${escapeHtml(album.cover_url)}" alt="${escapeHtml(album.title)}" class="popover-cover" /></a>`
+                    : `<a href="${albumUrl}" class="popover-cover-placeholder">♫</a>`;
 
                 const meta = [album.artist, album.year].filter(Boolean).join(' • ');
                 const isListened = Boolean(album.is_listened);
                 const isFavorite = Boolean(album.is_favorite);
                 const rating = Number(album.rating || 0);
                 const ratingWidth = (rating / 5) * 100;
-                const stateClasses = isListened ? 'text-accent bg-accent-soft' : 'text-faint';
-                const favClasses = isFavorite ? 'text-accent bg-accent-soft' : 'text-faint';
 
                 return `
-                    <div class="p-2.5 text-left select-none">
-                        <div class="flex items-center gap-3">
+                    <div class="popover-item">
+                        <div class="popover-item-row">
                             ${cover}
-                            <div class="min-w-0 flex-1">
-                                <a href="${albumUrl}" class="block text-xs font-semibold text-ink hover:underline truncate">
+                            <div class="popover-info">
+                                <a href="${albumUrl}" class="popover-title">
                                     ${escapeHtml(album.title)}
                                 </a>
-                                <div class="text-[11px] text-muted truncate mt-0.5">
+                                <div class="popover-meta">
                                     ${escapeHtml(meta)}
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
+                            <div class="action-group">
                                 <button type="button" 
                                         title="Ajouter aux favoris"
                                         aria-label="Ajouter ${escapeHtml(album.title)} aux favoris"
                                         aria-pressed="${isFavorite ? 'true' : 'false'}"
                                         data-album-id="${escapeHtml(album.id)}"
                                         data-favorite="${isFavorite ? 'true' : 'false'}"
-                                        class="favorite-btn p-1.5 rounded-full ${favClasses} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
-                                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                        class="favorite-btn icon-btn ${isFavorite ? 'is-active' : ''}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                                         <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
                                     </svg>
                                 </button>
@@ -114,24 +111,24 @@ document.addEventListener('DOMContentLoaded', () => {
                                         aria-pressed="${isListened ? 'true' : 'false'}"
                                         data-album-id="${escapeHtml(album.id)}"
                                         data-listened="${isListened ? 'true' : 'false'}"
-                                        class="listened-btn p-1.5 rounded-full ${stateClasses} hover:text-ink hover:bg-subtle transition-all cursor-pointer">
-                                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-5 h-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                                        class="listened-btn icon-btn ${isListened ? 'is-active' : ''}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                                     </svg>
                                 </button>
                             </div>
                         </div>
-                        <div data-rating-wrapper="${escapeHtml(album.id)}" class="${isListened ? '' : 'hidden'} pl-13">
-                            <div class="relative inline-block w-fit text-xl leading-none select-none mt-1 text-accent font-mono tracking-wider rounded-sm focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-surface" data-star-rating="${escapeHtml(album.id)}">
+                        <div data-rating-wrapper="${escapeHtml(album.id)}" class="${isListened ? '' : 'hidden'} popover-rating-wrap">
+                            <div class="star-rating star-rating-popover" data-star-rating="${escapeHtml(album.id)}">
                                 <span aria-hidden="true">☆☆☆☆☆</span>
-                                <span aria-hidden="true" class="star-fill absolute top-0 left-0 overflow-hidden pointer-events-none whitespace-nowrap" style="width: ${ratingWidth}%">★★★★★</span>
+                                <span aria-hidden="true" class="star-fill" style="width: ${ratingWidth}%">★★★★★</span>
                                 <input type="range" min="0" max="5" step="0.5" value="${rating}"
                                        name="rating"
                                        aria-label="Noter ${escapeHtml(album.title)} sur 5 étoiles"
                                        aria-valuetext="${rating} sur 5"
                                        data-rate-album-id="${escapeHtml(album.id)}"
                                        oninput="this.previousElementSibling.style.width = (this.value * 20) + '%'; this.setAttribute('aria-valuetext', this.value + ' sur 5')"
-                                       class="star-rating-input absolute inset-0 w-full h-full opacity-0 cursor-pointer appearance-none m-0 p-0 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-0 [&::-webkit-slider-thumb]:h-0 [&::-moz-range-thumb]:w-0 [&::-moz-range-thumb]:h-0 [&::-moz-range-thumb]:border-0">
+                                       class="star-rating-input">
                             </div>
                         </div>
                     </div>
@@ -147,7 +144,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Live typing with debounce
     input.addEventListener('input', (e) => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
@@ -155,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 250);
     });
 
-    // Re-open on focus if query >= 2 chars
     input.addEventListener('focus', () => {
         if (input.value.trim().length >= 2 && results.innerHTML.trim() !== '') {
             setPopoverOpen(true);
@@ -178,9 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll(`.favorite-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.favorite = favorite ? 'true' : 'false';
             btn.setAttribute('aria-pressed', favorite ? 'true' : 'false');
-            btn.classList.toggle('text-faint', !favorite);
-            btn.classList.toggle('text-accent', favorite);
-            btn.classList.toggle('bg-accent-soft', favorite);
+            btn.classList.toggle('is-active', favorite);
         });
     };
 
@@ -188,9 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll(`.listened-btn[data-album-id="${CSS.escape(albumId)}"]`).forEach((btn) => {
             btn.dataset.listened = listened ? 'true' : 'false';
             btn.setAttribute('aria-pressed', listened ? 'true' : 'false');
-            btn.classList.toggle('text-faint', !listened);
-            btn.classList.toggle('text-accent', listened);
-            btn.classList.toggle('bg-accent-soft', listened);
+            btn.classList.toggle('is-active', listened);
         });
 
         document.querySelectorAll(`[data-rating-wrapper="${CSS.escape(albumId)}"]`).forEach((wrapper) => {
@@ -230,7 +221,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Global change listener: handles star rating updates via AJAX without page reload
     document.addEventListener('change', async (e) => {
         const ratingInput = e.target.closest('.star-rating-input');
         if (!ratingInput) return;
@@ -266,7 +256,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Close search popover on Escape key (WCAG 1.4.13)
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !popover.classList.contains('hidden')) {
             const wasInsidePopover = popover.contains(document.activeElement);
@@ -277,7 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Global click listener: handles favorite toggle, listened toggle, and popover click-outside
     document.addEventListener('click', async (e) => {
         const favoriteBtn = e.target.closest('.favorite-btn');
         if (favoriteBtn) {
@@ -324,6 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return;
         }
+
         const listenedBtn = e.target.closest('.listened-btn');
         if (listenedBtn) {
             e.preventDefault();
@@ -335,7 +324,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const previousState = listenedBtn.dataset.listened === 'true';
             const nextState = !previousState;
 
-            // Optimistic UI update
             listenedBtn.dataset.loading = 'true';
             applyListenedState(albumId, nextState);
 
@@ -360,7 +348,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 applyListenedState(albumId, Boolean(data.listened));
                 await refreshProfileSection();
             } catch {
-                // Rollback on failure
                 applyListenedState(albumId, previousState);
             } finally {
                 delete listenedBtn.dataset.loading;
@@ -372,4 +359,43 @@ document.addEventListener('DOMContentLoaded', () => {
             setPopoverOpen(false);
         }
     });
+
+    // Aperçu d'avatar et compteur de bio (page édition du profil)
+    const avatarInput = document.getElementById('avatar');
+    const avatarPreview = document.getElementById('avatar-preview');
+    const avatarInitials = document.getElementById('avatar-initials');
+    const removeCheckbox = document.getElementById('remove_avatar');
+
+    if (avatarInput && avatarPreview && avatarInitials) {
+        avatarInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+                avatarPreview.src = URL.createObjectURL(file);
+                avatarPreview.classList.remove('hidden');
+                avatarInitials.classList.add('hidden');
+                if (removeCheckbox) removeCheckbox.checked = false;
+            }
+        });
+    }
+
+    if (removeCheckbox && avatarPreview && avatarInitials) {
+        removeCheckbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                avatarPreview.classList.add('hidden');
+                avatarInitials.classList.remove('hidden');
+                if (avatarInput) avatarInput.value = '';
+            } else if (avatarPreview.getAttribute('src')) {
+                avatarPreview.classList.remove('hidden');
+                avatarInitials.classList.add('hidden');
+            }
+        });
+    }
+
+    const bioInput = document.getElementById('bio');
+    const bioCounter = document.getElementById('bio-counter');
+    if (bioInput && bioCounter) {
+        bioInput.addEventListener('input', () => {
+            bioCounter.textContent = `${bioInput.value.length} / 250`;
+        });
+    }
 });
