@@ -71,4 +71,9 @@ class User extends Authenticatable
     {
         return mb_strtoupper(mb_substr($this->username ?? '', 0, 2));
     }
+
+    public function isFollowing(User $user): bool
+    {
+        return $this->following()->where('followed_id', $user->id)->exists();
+    }
 }

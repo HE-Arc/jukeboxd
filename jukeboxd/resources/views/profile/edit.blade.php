@@ -60,12 +60,14 @@
             </div>
 
             <div>
-                <label for="username" class="block text-sm font-medium text-muted mb-1">Nom d'utilisateur</label>
+                <label for="username" class="block text-sm font-medium text-muted mb-1">Nom d'utilisateur (3 caractères minimum)</label>
                 <input type="text"
                        id="username"
                        name="username"
                        value="{{ old('username', $user->username) }}"
                        required
+                       minlength="3"
+                       maxlength="50"
                        @error('username', 'updateProfile') aria-invalid="true" aria-describedby="username-error" @enderror
                        class="w-full px-4 py-2 rounded-xl bg-page text-ink border border-edge-strong text-sm focus:outline-hidden focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
                 @error('username', 'updateProfile')

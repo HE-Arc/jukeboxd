@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Rating;
+use App\Models\User;
 use App\Services\SpotifyService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,10 +24,16 @@ class SearchController extends Controller
     {
         $query = (string) $request->input('q', '');
         $albums = $this->withListenedStatus($this->spotify->search($query, 10));
+        $users = $this->searchUsers($query, 12);
+        $followingIds = Auth::check() && $users->isNotEmpty()
+            ? Auth::user()->following()->pluck('users.id')->all()
+            : [];
 
         return view('search.index', [
             'query' => $query,
             'albums' => $albums,
+            'users' => $users,
+            'followingIds' => $followingIds,
         ]);
     }
 
@@ -34,11 +42,48 @@ class SearchController extends Controller
      */
     public function live(Request $request): JsonResponse
     {
+        $query = (string) $request->input('q', '');
         $albums = $this->withListenedStatus(
-            $this->spotify->search((string) $request->input('q', ''), 10)
+            $this->spotify->search($query, 10)
         );
 
+        if ($request->boolean('with_users')) {
+            $users = $this->searchUsers($query, 5)->map(fn (User $user) => [
+                'id' => $user->id,
+                'username' => $user->username,
+                'avatar_url' => $user->avatar_url,
+                'initials' => $user->initials,
+                'followers_count' => $user->followers_count,
+                'url' => route('users.show', $user),
+            ])->values();
+
+            return response()->json([
+                'users' => $users,
+                'albums' => $albums,
+            ]);
+        }
+
         return response()->json($albums);
+    }
+
+    /**
+     * Search registered users by username.
+     */
+    private function searchUsers(string $query, int $limit = 12): Collection
+    {
+        $trimmed = trim($query);
+        if (mb_strlen($trimmed) < 2) {
+            return new Collection();
+        }
+
+        $escaped = addcslashes($trimmed, '%_\\');
+
+        return User::query()
+            ->where('username', 'like', '%' . $escaped . '%')
+            ->withCount(['followers', 'following'])
+            ->orderBy('username')
+            ->limit($limit)
+            ->get();
     }
 
     /**
