@@ -1642,3 +1642,16 @@ img {
 .shrink-0 {
     flex-shrink: 0;
 }
+
+.search-section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-ink);
+    margin: 0 0 1rem;
+}
+
+@media (min-width: 1024px) {
+    .user-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

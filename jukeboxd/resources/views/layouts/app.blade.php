@@ -45,14 +45,14 @@
             <div class="header-actions">
                 <form action="{{ url('/search') }}" method="GET" role="search" class="search-form" id="search-form">
                     <div class="search-input-wrap">
-                        <label for="search-input" class="sr-only">Rechercher un album ou un artiste</label>
+                        <label for="search-input" class="sr-only">Rechercher un album, un artiste ou un membre</label>
                         <input type="text" 
                                name="q" 
                                id="search-input"
                                autocomplete="off"
                                aria-expanded="false"
                                aria-controls="search-popover"
-                               placeholder="Rechercher un album, artiste..." 
+                               placeholder="Rechercher un album, artiste, membre..." 
                                value="{{ request('q') }}"
                                class="search-input" />
                         
