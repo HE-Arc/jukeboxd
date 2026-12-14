@@ -372,4 +372,91 @@ document.addEventListener('DOMContentLoaded', () => {
             setPopoverOpen(false);
         }
     });
+
+    // Autocomplétion du jeu quotidien (Album du jour)
+    const gameInput = document.getElementById('game-guess-input');
+    const gameAlbumId = document.getElementById('game-album-id');
+    const gameSuggestions = document.getElementById('game-suggestions');
+    const gameWrap = document.getElementById('game-autocomplete-wrap');
+
+    if (gameInput && gameAlbumId && gameSuggestions && gameWrap) {
+        let gameTimer = null;
+        let gameAbort = null;
+
+        const setGameSuggestionsOpen = (open) => {
+            gameSuggestions.classList.toggle('hidden', !open);
+            gameInput.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        gameInput.addEventListener('input', (e) => {
+            gameAlbumId.value = '';
+            const q = e.target.value.trim();
+
+            clearTimeout(gameTimer);
+            if (q.length < 2) {
+                setGameSuggestionsOpen(false);
+                gameSuggestions.innerHTML = '';
+                return;
+            }
+
+            gameTimer = setTimeout(async () => {
+                if (gameAbort) gameAbort.abort();
+                gameAbort = new AbortController();
+
+                try {
+                    const res = await fetch(`/search/live?q=${encodeURIComponent(q)}`, {
+                        signal: gameAbort.signal,
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    if (!res.ok) throw new Error('Search failed');
+
+                    const albums = await res.json();
+                    if (!Array.isArray(albums) || albums.length === 0) {
+                        setGameSuggestionsOpen(false);
+                        return;
+                    }
+
+                    gameSuggestions.innerHTML = albums.map((album) => `
+                        <button type="button"
+                                role="option"
+                                data-suggest-id="${escapeHtml(album.id)}"
+                                data-suggest-title="${escapeHtml(album.title)}"
+                                class="w-full px-3.5 py-2.5 text-left hover:bg-subtle transition-colors cursor-pointer block">
+                            <span class="block text-xs font-semibold text-ink truncate">${escapeHtml(album.title)}</span>
+                            <span class="block text-[11px] text-muted truncate">${escapeHtml(album.artist || '')}</span>
+                        </button>
+                    `).join('');
+
+                    setGameSuggestionsOpen(true);
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        setGameSuggestionsOpen(false);
+                    }
+                }
+            }, 250);
+        });
+
+        gameSuggestions.addEventListener('click', (e) => {
+            const option = e.target.closest('[data-suggest-title]');
+            if (!option) return;
+
+            gameInput.value = option.dataset.suggestTitle || '';
+            gameAlbumId.value = option.dataset.suggestId || '';
+            setGameSuggestionsOpen(false);
+            gameInput.focus();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !gameSuggestions.classList.contains('hidden')) {
+                setGameSuggestionsOpen(false);
+                gameInput.focus();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!gameWrap.contains(e.target)) {
+                setGameSuggestionsOpen(false);
+            }
+        });
+    }
 });

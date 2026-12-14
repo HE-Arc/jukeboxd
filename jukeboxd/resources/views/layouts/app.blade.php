@@ -46,17 +46,17 @@
             <div class="flex items-center gap-4 sm:gap-6">
                 <form action="{{ url('/search') }}" method="GET" role="search" class="relative" id="search-form">
                     <div class="relative flex items-center">
-                        <label for="search-input" class="sr-only">Rechercher un album, un artiste ou un membre</label>
-                        <input type="text" 
-                               name="q" 
+                        <label for="search-input" class="sr-only">Rechercher un album ou un artiste</label>
+                        <input type="text"
+                               name="q"
                                id="search-input"
                                autocomplete="off"
                                aria-expanded="false"
                                aria-controls="search-popover"
-                               placeholder="Rechercher un album, artiste, membre..." 
+                               placeholder="Rechercher un album ou un artiste"
                                value="{{ request('q') }}"
                                class="w-48 sm:w-72 md:w-80 h-10 pl-4 pr-10 rounded-full bg-brand-green text-black placeholder-neutral-900 text-sm font-medium border border-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-neutral-900 transition-all" />
-                        
+
                         <button type="submit" aria-label="Rechercher" class="absolute right-3 text-neutral-900 hover:scale-110 transition-transform">
                             <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
@@ -148,3 +148,23 @@
 
 </body>
 </html>
+
+
+
+                <form action="{{ url('/search') }}" method="GET" role="search" class="relative" id="search-form">
+                    <div class="relative flex items-center">
+                        <label for="search-input" class="sr-only">Rechercher un album ou un artiste</label>
+                        <input type="text"
+                               name="q"
+                               id="search-input"
+                               autocomplete="off"
+                               aria-expanded="false"
+                               aria-controls="search-popover"
+                               placeholder="Rechercher un album ou un artiste"
+                               value="{{ request('q') }}"
+                        <button type="submit" aria-label="Rechercher"></button>
+                    </div>
+                    <div id="search-popover"
+                        <div id="search-results" aria-live="polite"></div>
+                    </div>
+                </form>

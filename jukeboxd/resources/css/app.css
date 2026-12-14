@@ -15,7 +15,7 @@
     --text-ink: #171717;
     --text-muted: #525252;
     --text-faint: #636363;
-    --text-accent: #15803D;
+    --text-accent: #10622f;
     --text-danger: #BE123C;
     --border-edge: #E5E5E5;
     --border-strong: #D4D4D4;
@@ -69,6 +69,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+
         *,
         *::before,
         *::after {

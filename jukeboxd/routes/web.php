@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FollowerController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SearchController;
@@ -55,6 +56,10 @@ Route::get('/search/live', [SearchController::class, 'live'])->name('search.live
 
 // Albums
 Route::get('/albums/{spotify_album_id}', [AlbumController::class, 'show'])->name('albums.show');
+
+// Daily Game
+Route::get('/game', [GameController::class, 'show'])->name('game.show');
+Route::post('/game/guess', [GameController::class, 'guess'])->name('game.guess');
 
 
 // Followers
