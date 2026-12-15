@@ -148,7 +148,12 @@
 
     <div id="profile-listened-section" class="mt-10">
         <h2 class="text-2xl sm:text-3xl font-light text-ink mb-6 tracking-wide">
-            {{ $activeTab === 'albums' ? 'Tous les albums écoutés' : 'Albums récents' }}
+            @if ($activeTab === 'albums')
+                Tous les albums écoutés
+                <span class="text-lg sm:text-xl text-muted font-normal">({{ $listenedAlbums->count() }})</span>
+            @else
+                Albums récents
+            @endif
         </h2>
 
         @php
