@@ -28,9 +28,13 @@ class Album extends Model
     use HasFactory;
 
     protected $table = 'albums';
+
     protected $primaryKey = 'spotify_album_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /**

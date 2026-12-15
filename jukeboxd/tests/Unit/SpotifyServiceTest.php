@@ -2,8 +2,6 @@
 
 namespace Tests\Unit;
 
-use App\Models\Album;
-use App\Models\Artist;
 use App\Services\SpotifyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -27,7 +25,7 @@ class SpotifyServiceTest extends TestCase
 
     public function test_search_returns_empty_array_for_blank_query(): void
     {
-        $service = new SpotifyService();
+        $service = new SpotifyService;
 
         $this->assertSame([], $service->search(''));
         $this->assertSame([], $service->search('   '));
@@ -66,7 +64,7 @@ class SpotifyServiceTest extends TestCase
             ], 200),
         ]);
 
-        $service = new SpotifyService();
+        $service = new SpotifyService;
         $results = $service->search('Discovery');
 
         $this->assertCount(2, $results);
@@ -101,7 +99,7 @@ class SpotifyServiceTest extends TestCase
             'https://api.spotify.com/v1/search*' => Http::response(['error' => 'Unauthorized'], 401),
         ]);
 
-        $service = new SpotifyService();
+        $service = new SpotifyService;
         $results = $service->search('Discovery');
 
         $this->assertSame([], $results);
@@ -123,7 +121,7 @@ class SpotifyServiceTest extends TestCase
             ], 200),
         ]);
 
-        $service = new SpotifyService();
+        $service = new SpotifyService;
         $album = $service->findOrCreateAlbum('album_123');
 
         $this->assertNotNull($album);

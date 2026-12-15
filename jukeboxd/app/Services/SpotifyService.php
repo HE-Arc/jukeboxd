@@ -8,10 +8,12 @@ use Exception;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class SpotifyService
 {
     protected string $authUrl = 'https://accounts.spotify.com/api/token';
+
     protected string $apiUrl = 'https://api.spotify.com/v1';
 
     /**
@@ -35,7 +37,7 @@ class SpotifyService
                 ]);
 
             if ($response->failed()) {
-                throw new Exception('Failed to authenticate with Spotify API: ' . $response->body());
+                throw new Exception('Failed to authenticate with Spotify API: '.$response->body());
             }
 
             return $response->json('access_token');
@@ -65,27 +67,44 @@ class SpotifyService
         }
 
         $safeLimit = max(1, min(10, $limit));
-        $cacheKey = 'spotify_search_' . md5(mb_strtolower($query)) . "_{$safeLimit}";
+        $cacheKey = 'spotify_search_'.md5(mb_strtolower($query))."_{$safeLimit}";
 
-        return Cache::remember($cacheKey, now()->addHour(), function () use ($query, $safeLimit) {
+        $cached = Cache::get($cacheKey);
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        try {
             $response = $this->client()->get('/search', [
                 'q' => $query,
                 'type' => 'album,artist',
                 'limit' => $safeLimit,
             ]);
+        } catch (Exception $e) {
+            // Missing keys, refused token or network error: no results, and nothing is cached
+            Log::warning('Spotify search unavailable: '.$e->getMessage());
 
-            if ($response->failed()) {
-                return [];
-            }
+            return [];
+        }
 
-            return collect($response->json('albums.items', []))->map(fn (array $album): array => [
-                'id' => $album['id'],
-                'title' => $album['name'],
-                'artist' => collect($album['artists'] ?? [])->pluck('name')->implode(', '),
-                'cover_url' => $album['images'][0]['url'] ?? null,
-                'year' => !empty($album['release_date']) ? substr($album['release_date'], 0, 4) : null,
-            ])->all();
-        });
+        if ($response->failed()) {
+            Log::warning('Spotify search failed with status '.$response->status());
+
+            return [];
+        }
+
+        $albums = collect($response->json('albums.items', []))->map(fn (array $album): array => [
+            'id' => $album['id'],
+            'title' => $album['name'],
+            'artist' => collect($album['artists'] ?? [])->pluck('name')->implode(', '),
+            'cover_url' => $album['images'][0]['url'] ?? null,
+            'year' => ! empty($album['release_date']) ? substr($album['release_date'], 0, 4) : null,
+        ])->all();
+
+        // Only a successful answer is cached, a failure must be retried on the next search
+        Cache::put($cacheKey, $albums, now()->addHour());
+
+        return $albums;
     }
 
     /**
@@ -98,7 +117,13 @@ class SpotifyService
             return $existing;
         }
 
-        $response = $this->client()->get("/albums/{$spotifyAlbumId}");
+        try {
+            $response = $this->client()->get("/albums/{$spotifyAlbumId}");
+        } catch (Exception $e) {
+            Log::warning('Spotify album request unavailable: '.$e->getMessage());
+
+            return $existing;
+        }
 
         if ($response->failed()) {
             return $existing;
@@ -107,7 +132,7 @@ class SpotifyService
         $data = $response->json();
         $primaryArtist = $data['artists'][0] ?? null;
 
-        if (!$primaryArtist || empty($data['id'])) {
+        if (! $primaryArtist || empty($data['id'])) {
             return $existing;
         }
 

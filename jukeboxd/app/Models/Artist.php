@@ -13,9 +13,13 @@ class Artist extends Model
     use HasFactory;
 
     protected $table = 'artists';
+
     protected $primaryKey = 'spotify_artist_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /**

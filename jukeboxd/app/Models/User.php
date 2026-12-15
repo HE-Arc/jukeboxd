@@ -17,7 +17,9 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $table = 'users';
+
     protected $primaryKey = 'id';
+
     public $timestamps = false;
 
     /**
@@ -52,8 +54,8 @@ class User extends Authenticatable
     public function albums(): BelongsToMany
     {
         return $this->belongsToMany(Album::class, 'ratings', 'user_id', 'spotify_album_id')
-            ->withPivot(['rating', 'is_favorite'])
-            ->orderByDesc('ratings.rowid');
+            ->withPivot(['rating', 'is_favorite', 'created_at'])
+            ->orderByDesc('ratings.created_at');
     }
 
     /**
@@ -61,7 +63,7 @@ class User extends Authenticatable
      */
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->avatar_path ? Storage::url($this->avatar_path) : null;
+        return $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null;
     }
 
     /**

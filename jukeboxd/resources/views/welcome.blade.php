@@ -4,13 +4,6 @@
 
 @section('content')
 @auth
-    @php
-        $user = Auth::user()->loadCount(['followers', 'following']);
-        $activeTab = request('tab', 'profile');
-        $favoriteAlbums = $user->albums()->with('artist')->wherePivot('is_favorite', true)->take(4)->get();
-        $listenedAlbums = $user->albums()->with('artist')->get();
-    @endphp
-
     @include('profile._show', [
         'profileUser' => $user,
         'activeTab' => $activeTab,

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
@@ -12,6 +11,7 @@ use Tests\TestCase;
 class SearchControllerTest extends TestCase
 {
     use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -65,7 +65,7 @@ class SearchControllerTest extends TestCase
             ]);
 
         // Second call with different casing / spaces: should come from cache
-        $response2 = $this->getJson('/search/live?q=' . urlencode('  discovery  '));
+        $response2 = $this->getJson('/search/live?q='.urlencode('  discovery  '));
 
         $response2->assertOk()
             ->assertJson([

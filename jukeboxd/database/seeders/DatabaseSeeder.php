@@ -12,8 +12,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Créer un utilisateur de test via la Factory
-        if (!User::where('email', 'test@example.com')->exists()) {
+        // Créer un utilisateur de test via la Factory, uniquement en développement local
+        if (app()->environment('local') && ! User::where('email', 'test@example.com')->exists()) {
             User::factory()->create([
                 'username' => 'testuser',
                 'email' => 'test@example.com',
