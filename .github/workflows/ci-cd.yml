@@ -58,33 +58,56 @@ jobs:
     # Only a push on main triggers a deployment, never a pull request or dev
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     concurrency:
       group: deploy-production
       cancel-in-progress: false
     steps:
-      - name: Run deploy.sh on the container over SSH
+      - name: Notify the container and wait for deploy.sh
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+          DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
         run: |
-          for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+          set -euo pipefail
+          for name in DEPLOY_WEBHOOK_URL DEPLOY_WEBHOOK_SECRET; do
             if [ -z "${!name}" ]; then
               echo "Secret $name is not set"
               exit 1
             fi
           done
 
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          sign() { printf '%s' "$1" | openssl dgst -sha256 -hmac "$DEPLOY_WEBHOOK_SECRET" | sed 's/^.* //'; }
 
-          # The key is restricted on the container to run ~/project/deploy.sh only,
-          # whatever command is requested here. The script fetches main by itself.
-          ssh -i ~/.ssh/deploy_key -p "$DEPLOY_PORT" \
-            -o IdentitiesOnly=yes -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
-            laravel@"$DEPLOY_HOST" deploy
+          # The container checks the signature, then runs deploy.sh in the background.
+          body=$(jq -cn --arg ref "$REF" --arg sha "$SHA" '{ref: $ref, sha: $sha}')
+          curl --fail-with-body --silent --show-error --max-time 30 --retry 3 --retry-delay 5 \
+            -X POST "$DEPLOY_WEBHOOK_URL/trigger" \
+            -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: sha256=$(sign "$body")" \
+            --data "$body"
+          echo
+
+          # Wait for the result: running, ok or failed (up to 20 minutes).
+          for i in $(seq 1 120); do
+            sleep 10
+            answer=$(curl --silent --show-error --max-time 30 \
+              "$DEPLOY_WEBHOOK_URL/status?sha=$SHA" \
+              -H "X-Hub-Signature-256: sha256=$(sign "$SHA")" || true)
+            state=$(printf '%s' "$answer" | jq -r '.state // "unreachable"' 2>/dev/null || echo unreachable)
+            echo "[$i] $state"
+            case "$state" in
+              ok)
+                printf '%s' "$answer" | jq -r '.log[]'
+                exit 0
+                ;;
+              failed | none)
+                printf '%s' "$answer" | jq -r '.log[]?'
+                echo "Deployment failed"
+                exit 1
+                ;;
+            esac
+          done
+          echo "Timed out waiting for the deployment"
+          exit 1
