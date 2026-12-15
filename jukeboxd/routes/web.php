@@ -8,6 +8,9 @@ use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
+// A Spotify album id is made of 22 letters and digits
+Route::pattern('spotify_album_id', '[A-Za-z0-9]{22}');
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -18,7 +21,7 @@ Route::post('/register', [AuthController::class, 'register']);
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

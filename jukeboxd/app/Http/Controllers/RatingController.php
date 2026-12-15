@@ -101,7 +101,7 @@ class RatingController extends Controller
     public function rate(Request $request, string $spotify_album_id)
     {
         $validated = $request->validate([
-            'rating' => 'required|numeric|min:0|max:5',
+            'rating' => 'required|numeric|min:0|max:5|multiple_of:0.5',
         ]);
 
         $album = $this->spotify->findOrCreateAlbum($spotify_album_id) ?? abort(404);
