@@ -30,7 +30,7 @@
     </a>
 
     <header class="bg-surface border-b border-edge sticky top-0 z-50 shadow-xs transition-colors duration-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-20 py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4">
 
             <a href="{{ url('/') }}" class="flex items-center shrink-0 transition-opacity hover:opacity-90">
                 <img src="{{ asset('images/logos/logo.png') }}" 
@@ -43,8 +43,8 @@
                      onerror="this.onerror=null; this.src='https://dummyimage.com/180x40/1E1E1E/ffffff&text=Jukeboxd';">
             </a>
 
-            <div class="flex items-center gap-4 sm:gap-6">
-                <form action="{{ url('/search') }}" method="GET" role="search" class="relative" id="search-form">
+            <div class="contents sm:flex sm:items-center sm:gap-6">
+                <form action="{{ url('/search') }}" method="GET" role="search" class="relative w-full sm:w-auto order-last sm:order-none" id="search-form">
                     <div class="relative flex items-center">
                         <label for="search-input" class="sr-only">Rechercher un album, un artiste ou un membre</label>
                         <input type="text" 
@@ -55,7 +55,7 @@
                                aria-controls="search-popover"
                                placeholder="Rechercher un album, artiste, membre..." 
                                value="{{ request('q') }}"
-                               class="w-48 sm:w-72 md:w-80 h-10 pl-4 pr-10 rounded-full bg-brand-green text-black placeholder-neutral-900 text-sm font-medium border border-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-neutral-900 transition-all" />
+                               class="w-full sm:w-72 md:w-80 h-10 pl-4 pr-10 rounded-full bg-brand-green text-black placeholder-neutral-900 text-sm font-medium border border-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-neutral-900 transition-all" />
                         
                         <button type="submit" aria-label="Rechercher" class="absolute right-3 text-neutral-900 hover:scale-110 transition-transform">
                             <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">

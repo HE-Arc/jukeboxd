@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-2xl mx-auto py-4 space-y-6">
 
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-2xl sm:text-3xl font-light text-ink tracking-tight">
             Paramètres du compte
         </h1>
