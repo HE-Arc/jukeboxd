@@ -54,8 +54,8 @@ class User extends Authenticatable
     public function albums(): BelongsToMany
     {
         return $this->belongsToMany(Album::class, 'ratings', 'user_id', 'spotify_album_id')
-            ->withPivot(['rating', 'is_favorite'])
-            ->orderByDesc('ratings.rowid');
+            ->withPivot(['rating', 'is_favorite', 'created_at'])
+            ->orderByDesc('ratings.created_at');
     }
 
     /**

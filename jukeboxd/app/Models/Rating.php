@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'spotify_album_id', 'rating', 'is_favorite'])]
+#[Fillable(['user_id', 'spotify_album_id', 'rating', 'is_favorite', 'created_at'])]
 class Rating extends Model
 {
     use HasFactory;
@@ -26,6 +26,7 @@ class Rating extends Model
         return [
             'rating' => 'float',
             'is_favorite' => 'boolean',
+            'created_at' => 'datetime',
         ];
     }
 
