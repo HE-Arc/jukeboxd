@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Http;
 class SpotifyService
 {
     protected string $authUrl = 'https://accounts.spotify.com/api/token';
+
     protected string $apiUrl = 'https://api.spotify.com/v1';
 
     /**
@@ -35,7 +36,7 @@ class SpotifyService
                 ]);
 
             if ($response->failed()) {
-                throw new Exception('Failed to authenticate with Spotify API: ' . $response->body());
+                throw new Exception('Failed to authenticate with Spotify API: '.$response->body());
             }
 
             return $response->json('access_token');
@@ -65,7 +66,7 @@ class SpotifyService
         }
 
         $safeLimit = max(1, min(10, $limit));
-        $cacheKey = 'spotify_search_' . md5(mb_strtolower($query)) . "_{$safeLimit}";
+        $cacheKey = 'spotify_search_'.md5(mb_strtolower($query))."_{$safeLimit}";
 
         return Cache::remember($cacheKey, now()->addHour(), function () use ($query, $safeLimit) {
             $response = $this->client()->get('/search', [
@@ -83,7 +84,7 @@ class SpotifyService
                 'title' => $album['name'],
                 'artist' => collect($album['artists'] ?? [])->pluck('name')->implode(', '),
                 'cover_url' => $album['images'][0]['url'] ?? null,
-                'year' => !empty($album['release_date']) ? substr($album['release_date'], 0, 4) : null,
+                'year' => ! empty($album['release_date']) ? substr($album['release_date'], 0, 4) : null,
             ])->all();
         });
     }
@@ -107,7 +108,7 @@ class SpotifyService
         $data = $response->json();
         $primaryArtist = $data['artists'][0] ?? null;
 
-        if (!$primaryArtist || empty($data['id'])) {
+        if (! $primaryArtist || empty($data['id'])) {
             return $existing;
         }
 

@@ -13,7 +13,9 @@ class Follow extends Model
     use HasFactory;
 
     protected $table = 'follows';
+
     public $incrementing = false;
+
     public $timestamps = false;
 
     /**

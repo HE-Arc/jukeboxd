@@ -13,7 +13,9 @@ class Rating extends Model
     use HasFactory;
 
     protected $table = 'ratings';
+
     public $incrementing = false;
+
     public $timestamps = false;
 
     /**

@@ -73,13 +73,13 @@ class SearchController extends Controller
     {
         $trimmed = trim($query);
         if (mb_strlen($trimmed) < 2) {
-            return new Collection();
+            return new Collection;
         }
 
         $escaped = addcslashes($trimmed, '%_\\');
 
         return User::query()
-            ->where('username', 'like', '%' . $escaped . '%')
+            ->where('username', 'like', '%'.$escaped.'%')
             ->withCount(['followers', 'following'])
             ->orderBy('username')
             ->limit($limit)
@@ -91,7 +91,7 @@ class SearchController extends Controller
      */
     private function withListenedStatus(array $albums): array
     {
-        if (empty($albums) || !Auth::check()) {
+        if (empty($albums) || ! Auth::check()) {
             return array_map(fn (array $album) => [
                 ...$album,
                 'is_listened' => false,

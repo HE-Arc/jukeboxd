@@ -41,7 +41,7 @@ class RatingController extends Controller
     }
 
     /**
-     * Toggle favorite status for an album 
+     * Toggle favorite status for an album
      */
     public function toggleFavorite(string $spotify_album_id): JsonResponse
     {
@@ -122,4 +122,3 @@ class RatingController extends Controller
         return back();
     }
 }
-

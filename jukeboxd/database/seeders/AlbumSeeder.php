@@ -31,4 +31,3 @@ class AlbumSeeder extends Seeder
         );
     }
 }
-
