@@ -5,13 +5,6 @@
 @section('content')
 @php
     $tracks = $album->tracks ?? [];
-
-    $userRating = Auth::check()
-        ? $album->ratings()->where('user_id', Auth::id())->first()
-        : null;
-    $isListened = $userRating !== null;
-    $isFavorite = (bool) ($userRating?->is_favorite ?? false);
-    $currentRating = (float) ($userRating?->rating ?? 0);
 @endphp
 
 <div class="max-w-4xl mx-auto py-6 space-y-8">

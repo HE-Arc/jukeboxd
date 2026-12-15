@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FollowerController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\SearchController;
@@ -11,9 +12,7 @@ use Illuminate\Support\Facades\Route;
 // A Spotify album id is made of 22 letters and digits
 Route::pattern('spotify_album_id', '[A-Za-z0-9]{22}');
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Register
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -28,9 +27,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Profile
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', function () {
-        return view('welcome');
-    })->name('profile');
+    Route::get('/profile', [HomeController::class, 'index'])->name('profile');
 
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
